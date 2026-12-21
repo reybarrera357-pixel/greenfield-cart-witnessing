@@ -1,69 +1,41 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="tl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Greenfield Cart Witnessing</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f2f5f2;
-  margin: 0;
-  color: #263b2d;
-}
-header {
-  background: #205b38;
-  color: white;
-  text-align: center;
-  padding: 28px 15px;
-}
-header h1 { margin: 0; font-size: 25px; }
-main {
-  max-width: 480px;
-  margin: 30px auto;
-  padding: 20px;
-}
-.card {
-  background: white;
-  padding: 24px;
-  border-radius: 12px;
-  box-shadow: 0 2px 10px #0001;
-}
-h2 { text-align: center; }
-p { text-align: center; color: #657568; }
-button {
-  background: #205b38;
-  color: white;
-  border: 0;
-  padding: 14px;
-  width: 100%;
-  border-radius: 7px;
-  font-size: 16px;
-  margin-top: 12px;
-}
-footer {
-  text-align: center;
-  padding: 20px;
-  font-size: 12px;
-}
+:root{--green:#176b45;--light:#eef7f1;--ink:#193326;--muted:#607267;--line:#d8e5dc}*{box-sizing:border-box}body{margin:0;background:#f5f8f6;color:var(--ink);font:16px Arial,sans-serif}.wrap{max-width:1050px;margin:28px auto;padding:0 16px}.brand{background:var(--green);color:white;padding:24px;border-radius:16px}.brand h1{margin:0 0 6px;font-size:26px}.brand p{margin:0;opacity:.9}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:18px;box-shadow:0 3px 14px #163d2410}h2{font-size:20px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:700;color:#405b4b}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd9cf;border-radius:8px;font:inherit;background:white;color:var(--ink)}textarea{min-height:70px}button{border:0;border-radius:8px;padding:11px 16px;background:var(--green);color:white;font-weight:700;cursor:pointer}button.secondary{background:#e7f1ea;color:var(--green)}button.danger{background:#a83232}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.status{padding:8px 11px;background:var(--light);border-radius:8px;color:var(--green);font-size:13px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:14px}th{background:#f1f7f3;color:#345440}.empty{text-align:center;padding:25px;color:var(--muted)}.notice{padding:10px 12px;border-radius:8px;background:#fff7df;color:#725a13;margin-top:12px;font-size:14px}.error{background:#fff0ef;color:#942d25}.small{font-size:12px}@media(max-width:650px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.brand h1{font-size:22px}.wrap{margin:14px auto}}
 </style>
 </head>
-<body>
-<header>
-<h1>GREENFIELD</h1>
-<p style="color:white">CART WITNESSING PORTAL</p>
-</header>
-<main>
-<div class="card">
-<h2>Welcome!</h2>
-<p>Greenfield Cart Witnessing Schedule</p>
-<button type="button">MEMBER LOGIN</button>
-<button type="button">REGISTER</button>
-<button type="button">VIEW SCHEDULES</button>
-</div>
-</main>
-<footer>
-Greenfield Cart Witnessing
-</footer>
-</body>
-  </html>
+<body><main class="wrap">
+<header class="brand"><h1>Greenfield Cart Witnessing</h1><p>Congregation Public Witnessing Schedule</p></header>
+<section id="authPanel" class="panel"><h2>Mag-login</h2><div class="grid"><div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="username" placeholder="email@example.com"></div><div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"></div></div><div class="actions"><button id="loginBtn">Login</button><button class="secondary" id="showSignup">Gumawa ng member account</button></div><div id="authMsg" class="notice hidden"></div>
+<div id="signupBox" class="hidden" style="margin-top:20px"><h2>Member registration</h2><p class="muted">Piliin ang iyong pangalan sa listahan. Gumamit ng sariling email at password.</p><div class="grid"><div class="field full"><label>Pangalan ng member</label><select id="signupMember"><option value="">Loading member list...</option></select></div><div class="field"><label>Email</label><input id="signupEmail" type="email" placeholder="iyong email"></div><div class="field"><label>Password (minimum 6 characters)</label><input id="signupPassword" type="password" minlength="6"></div></div><div class="actions"><button id="signupBtn">Register</button><button class="secondary" id="hideSignup">Cancel</button></div></div>
+</section>
+<section id="appPanel" class="hidden">
+<div class="panel topline"><div><h2 style="margin:0">Schedule dashboard</h2><div id="welcome" class="muted"></div></div><div class="actions" style="margin:0"><span id="roleBadge" class="status"></span><button class="secondary" id="refreshBtn">Refresh</button><button class="secondary" id="logoutBtn">Logout</button></div></div>
+<section class="panel"><h2 id="formTitle">Mag-submit ng schedule</h2><div class="grid"><div class="field" id="memberField"><label>Member</label><select id="scheduleMember"></select></div><div class="field"><label>Date</label><input id="scheduleDate" type="date"></div><div class="field"><label>Start time</label><input id="startTime" type="time"></div><div class="field"><label>End time</label><input id="endTime" type="time"></div><div class="field full"><label>Location / Cart location</label><input id="location" placeholder="Ilagay ang lugar"></div><div class="field full"><label>Notes (optional)</label><textarea id="notes" placeholder="Karagdagang detalye"></textarea></div></div><div class="actions"><button id="saveSchedule">Submit schedule</button><button id="cancelEdit" class="secondary hidden">Cancel edit</button></div><div id="formMsg" class="notice hidden"></div></section>
+<section class="panel"><div class="topline"><div><h2 style="margin:0">Mga schedule</h2><div class="muted">Makikita ng lahat ng naka-login na member.</div></div></div><div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Date</th><th>Time</th><th>Member</th><th>Location</th><th>Notes</th><th id="actionsHead" class="hidden">Actions</th></tr></thead><tbody id="scheduleRows"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div></section>
+</section><footer class="muted" style="text-align:center;padding:20px">Greenfield Cart Witnessing</footer></main>
+<script>
+const SUPABASE_URL='https://wgorzpwocgdukcfeyipu.supabase.co';
+const SUPABASE_KEY='sb_publishable_6TlwE-cfmOHasWmPOQSkwA_0XwqGrKI';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,profile=null,editingId=null,members=[];
+const $=id=>document.getElementById(id);
+function msg(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error')}
+function clearMsg(id){$(id).classList.add('hidden')}
+async function loadMembers(){const {data,error}=await db.from('congregation_members').select('id,full_name').eq('is_active',true).order('full_name');if(error)throw error;members=data||[];const opts='<option value="">Pumili ng pangalan</option>'+members.map(m=>`<option value="${m.id}">${escapeHtml(m.full_name)}</option>`).join('');$('signupMember').innerHTML=opts;$('scheduleMember').innerHTML=opts}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function login(){clearMsg('authMsg');const email=$('loginEmail').value.trim(),password=$('loginPassword').value;if(!email||!password)return msg('authMsg','Ilagay ang email at password.',true);const {data,error}=await db.auth.signInWithPassword({email,password});if(error)return msg('authMsg',error.message,true);await showApp(data.user)}
+async function signup(){clearMsg('authMsg');const memberId=$('signupMember').value,email=$('signupEmail').value.trim(),password=$('signupPassword').value;if(!memberId||!email||password.length<6)return msg('authMsg','Piliin ang pangalan at ilagay ang email at password (minimum 6 characters).',true);const {data,error}=await db.auth.signUp({email,password,options:{data:{congregation_member_id:memberId}}});if(error)return msg('authMsg',error.message,true);msg('authMsg',data.session?'Registration successful. Maaari ka nang mag-login.':'Registration successful. Tingnan ang email para kumpirmahin ang account bago mag-login.');$('signupBox').classList.add('hidden')}
+async function showApp(user){currentUser=user;const {data,error}=await db.from('members').select('id,full_name,role,congregation_member_id').eq('id',user.id).single();if(error){await db.auth.signOut();return msg('authMsg','Hindi makita ang member profile. Kung bagong register, kumpirmahin muna ang email at subukang mag-login ulit.',true)}profile=data;$('authPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('welcome').textContent='Naka-login bilang '+profile.full_name;$('roleBadge').textContent=profile.role==='admin'?'ADMIN':'MEMBER';$('memberField').classList.toggle('hidden',profile.role!=='admin');$('actionsHead').classList.toggle('hidden',profile.role!=='admin');if(profile.role!=='admin')$('scheduleMember').value=profile.congregation_member_id||'';await loadSchedules()}
+async function loadSchedules(){const {data,error}=await db.from('schedules').select('id,member_name,schedule_date,start_time,end_time,location,notes').order('schedule_date',{ascending:true}).order('start_time',{ascending:true});if(error){$('scheduleRows').innerHTML=`<tr><td colspan="6" class="empty">${escapeHtml(error.message)}</td></tr>`;return}if(!data?.length){$('scheduleRows').innerHTML='<tr><td colspan="6" class="empty">Wala pang schedule.</td></tr>';return}$('scheduleRows').innerHTML=data.map(s=>`<tr><td>${escapeHtml(s.schedule_date)}</td><td>${escapeHtml((s.start_time||'').slice(0,5))}–${escapeHtml((s.end_time||'').slice(0,5))}</td><td>${escapeHtml(s.member_name)}</td><td>${escapeHtml(s.location)}</td><td>${escapeHtml(s.notes||'')}</td>${profile.role==='admin'?`<td><button class="secondary" onclick="editSchedule('${s.id}')">Edit</button> <button class="danger" onclick="deleteSchedule('${s.id}')">Delete</button></td>`:''}</tr>`).join('')}
+async function saveSchedule(){clearMsg('formMsg');const memberId=profile.role==='admin'?$('scheduleMember').value:profile.congregation_member_id;const member=members.find(m=>m.id===memberId);const date=$('scheduleDate').value,start=$('startTime').value,end=$('endTime').value,location=$('location').value.trim();if(!memberId||!member||!date||!start||!end||!location)return msg('formMsg','Kumpletuhin ang member, date, oras, at location.',true);if(end<=start)return msg('formMsg','Dapat mas huli ang end time kaysa start time.',true);const row={member_id:currentUser.id,congregation_member_id:memberId,member_name:member.full_name,schedule_date:date,start_time:start,end_time:end,location,notes:$('notes').value.trim()||null};let result;if(editingId){result=await db.from('schedules').update(row).eq('id',editingId)}else{result=await db.from('schedules').insert(row)}if(result.error)return msg('formMsg',result.error.message,true);msg('formMsg',editingId?'Na-update ang schedule.':'Na-submit ang schedule.');resetForm();await loadSchedules()}
+window.editSchedule=async id=>{const {data,error}=await db.from('schedules').select('*').eq('id',id).single();if(error)return alert(error.message);editingId=id;$('formTitle').textContent='I-edit ang schedule';$('scheduleMember').value=data.congregation_member_id;$('scheduleDate').value=data.schedule_date;$('startTime').value=(data.start_time||'').slice(0,5);$('endTime').value=(data.end_time||'').slice(0,5);$('location').value=data.location;$('notes').value=data.notes||'';$('saveSchedule').textContent='Save changes';$('cancelEdit').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})};
+window.deleteSchedule=async id=>{if(!confirm('Sigurado ka bang buburahin ang schedule na ito?'))return;const {error}=await db.from('schedules').delete().eq('id',id);if(error)alert(error.message);else await loadSchedules()};
+function resetForm(){editingId=null;$('formTitle').textContent='Mag-submit ng schedule';$('saveSchedule').textContent='Submit schedule';$('cancelEdit').classList.add('hidden');$('scheduleDate').value='';$('startTime').value='';$('endTime').value='';$('location').value='';$('notes').value='';if(profile.role!=='admin')$('scheduleMember').value=profile.congregation_member_id;}
+$('loginBtn').onclick=login;$('signupBtn').onclick=signup;$('showSignup').onclick=()=> $('signupBox').classList.remove('hidden');$('hideSignup').onclick=()=> $('signupBox').classList.add('hidden');$('saveSchedule').onclick=saveSchedule;$('cancelEdit').onclick=resetForm;$('refreshBtn').onclick=loadSchedules;$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.reload()};
+(async()=>{try{await loadMembers();const {data}=await db.auth.getSession();if(data.session)await showApp(data.session.user)}catch(e){msg('authMsg','Hindi ma-load ang member list: '+e.message,true)}})();
+</script></body></html>
