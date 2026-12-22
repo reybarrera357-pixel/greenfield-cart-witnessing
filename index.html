@@ -64,7 +64,8 @@ function renderCalendar(){
  for(let day=1;day<=days;day++){
   const date=year+'-'+String(month+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
   const has=scheduled.has(date),isPast=date<today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0'),isCompleted=has&&isPast,isToday=year===today.getFullYear()&&month===today.getMonth()&&day===today.getDate(),isSelected=date===selectedCalendarDate;
-  const weekday=new Date(year,month,day).getDay();\n  html+='<button type="button" class="calendar-day'+(isCompleted?' completed-date':has?' has-schedule':isPast?' past-date':'')+(weekday===0?' sunday-date':weekday===6?' saturday-date':'')+(isToday?' today':'')+(isSelected?' selected':'')+'" data-date="'+date+'" title="'+(isCompleted?'Tapos na':has?'May paparating na schedule':isPast?'Lumipas na':'Walang schedule')+'">'+day+'</button>';
+  const weekday=new Date(year,month,day).getDay();
+  html+='<button type="button" class="calendar-day'+(isCompleted?' completed-date':has?' has-schedule':isPast?' past-date':'')+(weekday===0?' sunday-date':weekday===6?' saturday-date':'')+(isToday?' today':'')+(isSelected?' selected':'')+'" data-date="'+date+'" title="'+(isCompleted?'Tapos na':has?'May paparating na schedule':isPast?'Lumipas na':'Walang schedule')+'">'+day+'</button>';
  }
  $('calendarGrid').innerHTML=html;
  renderSelectedSchedules();
