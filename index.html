@@ -214,7 +214,7 @@ async function enableAdminPasskey(){
   alert(result.message+' Sa susunod, ilagay ang admin username at pindutin ang Fingerprint Login.');
   await refreshAdminPasskeyStatus();
  }catch(e){alert(e.name==='NotAllowedError'?'Hindi natuloy ang fingerprint setup. Tiyaking may naka-set up na fingerprint o screen lock sa cellphone.':(e.message||'Hindi na-activate ang fingerprint.'))}
- finally{btn.disabled=false;btn.textContent='I-activate ang Admin Fingerprint'}
+ finally{btn.disabled=false;await refreshAdminPasskeyStatus()}
 }
 async function loginAdminWithPasskey(){
  clearMsg('authMsg');
