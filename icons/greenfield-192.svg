@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#176b45"/><circle cx="256" cy="238" r="154" fill="#eef7f1"/><path d="M326 169c-20-22-45-33-76-33-63 0-108 48-108 119s45 121 111 121c34 0 62-12 82-35V246h-91v48h37v26c-8 6-17 9-28 9-34 0-56-28-56-74 0-44 21-71 54-71 17 0 30 6 41 18z" fill="#176b45"/><path d="M155 390h202l-18 36H174z" fill="#c5e6d0"/><circle cx="203" cy="438" r="18" fill="#eef7f1"/><circle cx="309" cy="438" r="18" fill="#eef7f1"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+<title id="title">Greenfield Cart Witnessing</title>
+<rect width="512" height="512" fill="#fff"/>
+<circle cx="256" cy="256" r="239" fill="#fff" stroke="#07551e" stroke-width="12"/>
+<circle cx="256" cy="256" r="222" fill="none" stroke="#07551e" stroke-width="5"/>
+<text x="256" y="176" text-anchor="middle" fill="#07551e" font-family="Brush Script MT, Segoe Script, cursive" font-size="79" font-style="italic" font-weight="700">Greenfield</text>
+<path d="M115 190 Q256 145 397 190" fill="none" stroke="#07551e" stroke-width="5" stroke-linecap="round"/>
+<text x="256" y="270" text-anchor="middle" fill="#c90000" font-family="Georgia, serif" font-size="91" font-weight="900" letter-spacing="2">CART</text>
+<text x="256" y="340" text-anchor="middle" fill="#c90000" font-family="Georgia, serif" font-size="62" font-weight="900" letter-spacing="1">WITNESSING</text>
+<path d="M82 365 H160 M352 365 H430" stroke="#07551e" stroke-width="5" stroke-linecap="round"/>
+<g transform="translate(194 356)" stroke="#111" stroke-width="5" stroke-linejoin="round">
+<rect x="10" y="0" width="104" height="112" rx="5" fill="#171717"/>
+<rect x="17" y="8" width="90" height="30" fill="#80c7ee" stroke="#111" stroke-width="2"/>
+<path d="M23 30 Q44 10 61 22 T101 27" fill="none" stroke="#fff" stroke-width="3"/>
+<rect x="18" y="44" width="88" height="19" fill="#f2e4c8" stroke="#111" stroke-width="2"/>
+<rect x="18" y="68" width="88" height="19" fill="#e9d5b7" stroke="#111" stroke-width="2"/>
+<rect x="18" y="92" width="88" height="13" fill="#d8e9f5" stroke="#111" stroke-width="2"/>
+<path d="M0 112 H124" stroke="#111" stroke-width="6"/>
+<circle cx="27" cy="119" r="10" fill="#fff" stroke="#111" stroke-width="5"/>
+<circle cx="97" cy="119" r="10" fill="#fff" stroke="#111" stroke-width="5"/>
+</g>
+</svg>
