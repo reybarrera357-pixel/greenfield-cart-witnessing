@@ -155,6 +155,22 @@ let db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,S
 let currentUser=null,profile=null,editingId=null,members=[],scheduleData=[],viewLocation='CALIWAG',calendarDate=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0');
 const $=id=>document.getElementById(id);
 
+// Member login buttons are handled at document capture level so an unrelated
+// initialization error cannot leave the PIN/fingerprint controls unresponsive.
+document.addEventListener('click',function(event){
+ const button=event.target&&event.target.closest?event.target.closest('#portalLoginBtn, #portalPasskeyBtn'):null;
+ if(!button)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ if(button.id==='portalLoginBtn')portalLogin();
+ else loginWithPasskey();
+},true);
+document.addEventListener('keydown',function(event){
+ if(event.key!=='Enter'||event.target?.id!=='portalPin')return;
+ event.preventDefault();
+ portalLogin();
+},true);
+
 document.addEventListener('click',function(event){
  const id=event.target&&event.target.id;
  if(id==='chooseAdminBtn'){
@@ -425,7 +441,7 @@ $('calendarGrid').addEventListener('click',e=>{const day=e.target.closest('[data
 $('chooseMemberBtn').onclick=()=>{$('accessChoice').classList.add('hidden');$('adminLoginBox').classList.add('hidden');$('memberAccessBox').classList.remove('hidden')};
 $('backFromAdmin').onclick=()=>{$('adminLoginBox').classList.add('hidden');$('accessChoice').classList.remove('hidden');clearMsg('authMsg')};
 $('backFromMember').onclick=()=>{$('memberAccessBox').classList.add('hidden');$('accessChoice').classList.remove('hidden');clearMsg('portalMsg')};
-$('loginBtn').onclick=login;$('adminPasskeyBtn').onclick=loginAdminWithPasskey;$('adminPasskeySetupBtn').onclick=enableAdminPasskey;$('signupBtn').onclick=signup;$('showSignup').onclick=()=> $('signupBox').classList.remove('hidden');$('hideSignup').onclick=()=> $('signupBox').classList.add('hidden');$('saveSchedule').onclick=saveSchedule;$('cancelEdit').onclick=resetForm;$('refreshBtn').onclick=loadSchedules;$('logoutBtn').onclick=async()=>{memberSessionToken=null;await db.auth.signOut();location.reload()};$('portalMemberSearch').addEventListener('input',filterPortalMembers);$('portalLoginBtn').onclick=portalLogin;$('portalPasskeyBtn').onclick=loginWithPasskey;$('enablePasskeyBtn').onclick=enableMemberPasskey;$('generateAllMemberPins').onclick=generateAllMemberPins;$('copyAllMemberPins').onclick=()=>navigator.clipboard.writeText($('allMemberPinsOutput').value).then(()=>msg('pinManagementMsg','Nakopya ang PIN list.'));$('createAdminBtn').onclick=createAdmin;$('saveMemberPin').onclick=saveMemberPin;$('generateMemberPin').onclick=generateMemberPin;$('refreshPinMembers').onclick=loadPinMembers;$('refreshAdminsBtn').onclick=loadAdmins;
+$('loginBtn').onclick=login;$('adminPasskeyBtn').onclick=loginAdminWithPasskey;$('adminPasskeySetupBtn').onclick=enableAdminPasskey;$('signupBtn').onclick=signup;$('showSignup').onclick=()=> $('signupBox').classList.remove('hidden');$('hideSignup').onclick=()=> $('signupBox').classList.add('hidden');$('saveSchedule').onclick=saveSchedule;$('cancelEdit').onclick=resetForm;$('refreshBtn').onclick=loadSchedules;$('logoutBtn').onclick=async()=>{memberSessionToken=null;await db.auth.signOut();location.reload()};$('portalMemberSearch').addEventListener('input',filterPortalMembers);// Member login is handled by the early capture listener above.$('enablePasskeyBtn').onclick=enableMemberPasskey;$('generateAllMemberPins').onclick=generateAllMemberPins;$('copyAllMemberPins').onclick=()=>navigator.clipboard.writeText($('allMemberPinsOutput').value).then(()=>msg('pinManagementMsg','Nakopya ang PIN list.'));$('createAdminBtn').onclick=createAdmin;$('saveMemberPin').onclick=saveMemberPin;$('generateMemberPin').onclick=generateMemberPin;$('refreshPinMembers').onclick=loadPinMembers;$('refreshAdminsBtn').onclick=loadAdmins;
 (async()=>{try{loadHourlyTimes();setupCalendarSwipe();await loadMembers();await ensureDb();const {data}=await db.auth.getSession();if(data.session)await showApp(data.session.user)}catch(e){
  const detail='Hindi ma-load ang member list: '+(e&&e.message?e.message:String(e));
  msg('authMsg',detail,true);msg('portalMsg',detail,true);
