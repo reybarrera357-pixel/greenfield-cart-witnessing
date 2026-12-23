@@ -443,4 +443,34 @@ window.addEventListener('appinstalled',()=>{
 if('serviceWorker' in navigator){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=10',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
-</script></body></html>
+
+<script>
+(function(){
+ if(window.__greenfieldMemberListFallback)return;
+ window.__greenfieldMemberListFallback=true;
+ async function recoverMemberList(){
+  const ids=['signupMember','scheduleMember','portalMember','pinMemberSelect'];
+  const selects=ids.map(id=>document.getElementById(id)).filter(Boolean);
+  if(!selects.length)return;
+  try{
+   const response=await fetch('https://wgorzpwocgdukcfeyipu.supabase.co/rest/v1/congregation_members?select=id,full_name&is_active=eq.true&order=full_name',{
+    method:'GET',headers:{apikey:'sb_publishable_6TlwE-cfmOHasWmPOQSkwA_0XwqGrKI',Accept:'application/json'},cache:'no-store'
+   });
+   if(!response.ok)throw new Error('Supabase HTTP '+response.status);
+   const rows=await response.json();
+   if(!Array.isArray(rows)||!rows.length)throw new Error('Walang active member na nakuha.');
+   if(typeof members!=='undefined')members=rows;
+   const opts='<option value="">Pumili ng pangalan</option>'+rows.map(m=>'<option value="'+String(m.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+String(m.full_name||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</option>').join('');
+   selects.forEach(el=>{el.innerHTML=opts});
+   if(typeof filterPortalMembers==='function'&&document.getElementById('portalMemberSearch'))filterPortalMembers();
+   const notice=document.getElementById('portalMsg');if(notice&&notice.textContent.includes('Hindi ma-load'))notice.classList.add('hidden');
+  }catch(error){
+   const target=document.getElementById('portalMember');
+   if(target&&target.options.length===1&&/Loading/i.test(target.options[0].textContent))target.options[0].textContent='Hindi ma-load ang listahan — pindutin ang Bumalik at subukan muli.';
+   console.error('Member list recovery:',error);
+  }
+ }
+ if(document.readyState==='complete')setTimeout(recoverMemberList,500);
+ else window.addEventListener('load',()=>setTimeout(recoverMemberList,500),{once:true});
+})();
+</script></script></body></html>
