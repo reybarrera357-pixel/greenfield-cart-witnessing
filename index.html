@@ -481,4 +481,50 @@ if('serviceWorker' in navigator){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=13',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
+</script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const api='https://wgorzpwocgdukcfeyipu.supabase.co/functions/v1/greenfield-member-portal';
+ const key='sb_publishable_6TlwE-cfmOHasWmPOQSkwA_0XwqGrKI';
+ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function directLogin(){
+  const member_id=$('portalMember')?.value;
+  const pin=$('portalPin')?.value.trim();
+  const msg=$('portalMsg'),btn=$('portalLoginBtn');
+  if(!member_id){msg.textContent='Piliin muna ang iyong pangalan.';msg.classList.remove('hidden');msg.classList.add('error');return;}
+  if(!/^[0-9]{6,10}$/.test(pin||'')){msg.textContent='Ilagay ang personal PIN na 6 hanggang 10 digit.';msg.classList.remove('hidden');msg.classList.add('error');return;}
+  btn.disabled=true;btn.textContent='Nagla-login...';
+  msg.textContent='Kinokonekta sa login server...';msg.classList.remove('hidden','error');
+  try{
+   const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json','apikey':key},body:JSON.stringify({action:'login',member_id,pin})});
+   const result=await response.json().catch(()=>({error:'Hindi mabasa ang sagot ng server.'}));
+   if(!response.ok||result.error||!result.session)throw new Error(result.error||'Hindi tinanggap ng server ang login. Subukang muli.');
+   $('authPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');
+   $('welcome').textContent='Naka-login bilang '+(result.full_name||'Member');
+   $('roleBadge').textContent='MEMBER';
+   $('activeMembersPanel')?.classList.add('hidden');$('memberField')?.classList.add('hidden');$('actionsHead')?.classList.add('hidden');
+   if($('scheduleMember'))$('scheduleMember').value=member_id;
+   msg.classList.add('hidden');
+   const dataResponse=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json','apikey':key},body:JSON.stringify({action:'member_list',session:result.session})});
+   const data=await dataResponse.json().catch(()=>({}));
+   if(!dataResponse.ok||data.error)throw new Error(data.error||'Naka-login ngunit hindi ma-load ang schedules.');
+   const rows=data.schedules||[];
+   if($('scheduleRows'))$('scheduleRows').innerHTML=rows.map(s=>'<tr><td>'+safe(s.schedule_date)+'</td><td>'+safe(s.location)+'</td><td>'+safe(s.member_name||result.full_name)+'</td><td>'+safe(s.start_time)+'–'+safe(s.end_time)+'</td><td>'+safe(s.notes||'')+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">Wala pang schedule.</td></tr>';
+   if($('schedulePage'))$('schedulePage').classList.remove('hidden');
+  }catch(e){msg.textContent=e.message||'Hindi nagtagumpay ang login.';msg.classList.remove('hidden');msg.classList.add('error');}
+  finally{btn.disabled=false;btn.textContent='Login gamit ang PIN';}
+ }
+ window.__gcLoginFallback=function(){
+  if(typeof window.portalLogin==='function')return window.portalLogin();
+  return directLogin();
+ };
+ window.__gcPasskeyFallback=function(){
+  if(typeof window.loginWithPasskey==='function')return window.loginWithPasskey();
+  const msg=$('portalMsg');msg.textContent='Hindi ma-load ang fingerprint module. Mag-login muna gamit ang PIN.';msg.classList.remove('hidden');msg.classList.add('error');
+ };
+ const pin=$('portalLoginBtn'),finger=$('portalPasskeyBtn');
+ if(pin)pin.setAttribute('onclick','window.__gcLoginFallback()');
+ if(finger)finger.setAttribute('onclick','window.__gcPasskeyFallback()');
+})();
 </script></body></html>
