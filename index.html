@@ -245,7 +245,7 @@ function showMemberApp(result,memberId,passkeyAuthenticated=false){
  $("activeMembersPanel").classList.add("hidden");$("memberField").classList.add("hidden");$("actionsHead").classList.add("hidden");$("scheduleMember").value=memberId;
  $("enablePasskeyBtn").classList.toggle("hidden",passkeyAuthenticated);$("passkeyStatus").classList.toggle("hidden",!passkeyAuthenticated);loadSchedules();
 }
-async async function loginWithPasskey(){
+async function loginWithPasskey(){
  clearMsg("portalMsg");
  const memberId=$("portalMember").value;
  if(!memberId)return msg("portalMsg","Piliin muna ang iyong pangalan.",true);
@@ -275,7 +275,7 @@ async function enableMemberPasskey(){
  finally{btn.disabled=false}
 }
 
-async async async function portalLogin(){clearMsg('portalMsg');const member_id=$('portalMember').value,pin=$('portalPin').value.trim();if(!member_id)return msg('portalMsg','Piliin muna ang iyong pangalan.',true);if(!/^[0-9]{6,10}$/.test(pin))return msg('portalMsg','Ilagay ang personal PIN na 6 hanggang 10 digit.',true);const b=$('portalLoginBtn');b.disabled=true;b.textContent='Nagla-login...';try{const result=await portalCall({action:'login',member_id,pin});showMemberApp(result,member_id)}catch(e){msg('portalMsg',e.message,true)}finally{b.disabled=false;b.textContent='Login'}}
+async function portalLogin(){clearMsg('portalMsg');const member_id=$('portalMember').value,pin=$('portalPin').value.trim();if(!member_id)return msg('portalMsg','Piliin muna ang iyong pangalan.',true);if(!/^[0-9]{6,10}$/.test(pin))return msg('portalMsg','Ilagay ang personal PIN na 6 hanggang 10 digit.',true);const b=$('portalLoginBtn');b.disabled=true;b.textContent='Nagla-login...';try{const result=await portalCall({action:'login',member_id,pin});showMemberApp(result,member_id)}catch(e){msg('portalMsg',e.message,true)}finally{b.disabled=false;b.textContent='Login'}}
 
 async function loadAdmins(){
  try{
