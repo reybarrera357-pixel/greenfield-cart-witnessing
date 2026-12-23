@@ -173,6 +173,12 @@ function rememberMemberId(id){try{if(id)localStorage.setItem(LAST_MEMBER_KEY,Str
 
 // Critical actions are handled in the capture phase so stale or failed
 // later initialization cannot swallow the Logout and Submit clicks.
+document.addEventListener('change',function(event){
+ if(event.target&&event.target.id==='portalMember'&&event.target.value)rememberMemberId(event.target.value);
+},true);
+document.addEventListener('input',function(event){
+ if(event.target&&event.target.id==='portalMember'&&event.target.value)rememberMemberId(event.target.value);
+},true);
 document.addEventListener('click',function(event){
  const button=event.target&&event.target.closest?event.target.closest('#logoutBtn,#saveSchedule'):null;
  if(!button)return;
@@ -307,6 +313,7 @@ async function loginWithPasskey(){
  if(!isInstalledApp())return msg("portalMsg","Available lang ang fingerprint login sa naka-install na Greenfield app. Gamitin ang PIN sa browser o i-install ang app.",true);
  clearMsg("portalMsg");
  const memberId=$("portalMember").value;
+ if(memberId)rememberMemberId(memberId);
  if(!memberId)return msg("portalMsg","Piliin muna ang iyong pangalan.",true);
  const btn=$("portalPasskeyBtn");btn.disabled=true;btn.textContent="I-scan ang fingerprint...";
  try{
@@ -335,7 +342,7 @@ async function enableMemberPasskey(){
  finally{btn.disabled=false}
 }
 
-async function portalLogin(){clearMsg('portalMsg');const member_id=$('portalMember').value,pin=$('portalPin').value.trim();if(!member_id)return msg('portalMsg','Piliin muna ang iyong pangalan.',true);if(!/^[0-9]{6,10}$/.test(pin))return msg('portalMsg','Ilagay ang personal PIN na 6 hanggang 10 digit.',true);const b=$('portalLoginBtn');b.disabled=true;b.textContent='Nagla-login...';try{const result=await portalCall({action:'login',member_id,pin});await showMemberApp(result,member_id)}catch(e){msg('portalMsg',e.message,true)}finally{b.disabled=false;b.textContent='Login'}}
+async function portalLogin(){clearMsg('portalMsg');const member_id=$('portalMember').value,pin=$('portalPin').value.trim();if(member_id)rememberMemberId(member_id);if(!member_id)return msg('portalMsg','Piliin muna ang iyong pangalan.',true);if(!/^[0-9]{6,10}$/.test(pin))return msg('portalMsg','Ilagay ang personal PIN na 6 hanggang 10 digit.',true);const b=$('portalLoginBtn');b.disabled=true;b.textContent='Nagla-login...';try{const result=await portalCall({action:'login',member_id,pin});await showMemberApp(result,member_id)}catch(e){msg('portalMsg',e.message,true)}finally{b.disabled=false;b.textContent='Login'}}
 
 window.portalLogin=portalLogin;window.loginWithPasskey=loginWithPasskey;
 
@@ -566,7 +573,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=28',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=29',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script>
