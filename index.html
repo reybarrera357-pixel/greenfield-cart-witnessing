@@ -25,6 +25,8 @@
 .location-view-card .location-choice{display:flex;justify-content:space-between;align-items:center;text-align:left}
 .location-view-content{margin-top:12px}
 @media(max-width:420px){.location-choice-grid,.time-choice-grid{grid-template-columns:1fr 1fr}.location-choice{font-size:13px;padding:12px 5px}}
+/* Keep the member/time/notes schedule readable on narrow phones. */
+@media(max-width:650px){.location-view-content .tablewrap{overflow-x:hidden}.location-view-content table{width:100%;min-width:0!important;table-layout:fixed}.location-view-content th,.location-view-content td{padding:9px 5px;font-size:12px;overflow-wrap:anywhere}.location-view-content th:nth-child(1),.location-view-content td:nth-child(1){width:32%}.location-view-content th:nth-child(2),.location-view-content td:nth-child(2){width:40%;white-space:nowrap}.location-view-content th:nth-child(3),.location-view-content td:nth-child(3){width:28%}}
 </style>
 </head>
 <body><main class="wrap">
