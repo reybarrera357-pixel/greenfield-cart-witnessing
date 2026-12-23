@@ -133,10 +133,22 @@ footer.muted:after{bottom:-70px;background:linear-gradient(110deg,#087c39,#004e2
  const KEY='sb_publishable_6TlwE-cfmOHasWmPOQSkwA_0XwqGrKI';
  function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function fill(rows){
+  const key='greenfield_last_member_id_v1';
+  let remembered='';try{remembered=localStorage.getItem(key)||''}catch(e){}
   const html='<option value="">Pumili ng pangalan</option>'+rows.map(m=>'<option value="'+safe(m.id)+'">'+safe(m.full_name)+'</option>').join('');
   ['signupMember','scheduleMember','portalMember','pinMemberSelect'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=html});
   const search=document.getElementById('portalMemberSearch'),select=document.getElementById('portalMember');
-  if(search&&select){const apply=()=>{const q=search.value.trim().toLocaleLowerCase(),old=select.value;const matches=rows.filter(m=>String(m.full_name||'').toLocaleLowerCase().includes(q));select.innerHTML='<option value="">Pumili ng pangalan</option>'+matches.map(m=>'<option value="'+safe(m.id)+'">'+safe(m.full_name)+'</option>').join('');if(matches.some(m=>String(m.id)===old))select.value=old;};search.oninput=apply;apply();}
+  if(select&&remembered&&rows.some(m=>String(m.id)===remembered))select.value=remembered;
+  if(search&&select){
+   const apply=()=>{
+    const q=search.value.trim().toLocaleLowerCase();
+    const preferred=select.value||remembered;
+    const matches=rows.filter(m=>String(m.full_name||'').toLocaleLowerCase().includes(q));
+    select.innerHTML='<option value="">Pumili ng pangalan</option>'+matches.map(m=>'<option value="'+safe(m.id)+'">'+safe(m.full_name)+'</option>').join('');
+    if(matches.some(m=>String(m.id)===preferred))select.value=preferred;
+   };
+   search.oninput=apply;apply();
+  }
  }
  async function start(){
   if(!document.getElementById('portalMember'))return;
@@ -554,7 +566,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=27',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=28',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script>
