@@ -33,6 +33,29 @@
 @media(max-width:420px){.location-choice-grid,.time-choice-grid{grid-template-columns:1fr 1fr}.location-choice{font-size:13px;padding:12px 5px}}
 /* Keep the member/time/notes schedule readable on narrow phones. */
 @media(max-width:650px){.location-view-content .tablewrap{overflow-x:hidden}.location-view-content table{width:100%;min-width:0!important;table-layout:fixed}.location-view-content th,.location-view-content td{padding:9px 5px;font-size:12px;overflow-wrap:anywhere}.location-view-content th:nth-child(1),.location-view-content td:nth-child(1){width:32%}.location-view-content th:nth-child(2),.location-view-content td:nth-child(2){width:40%;white-space:nowrap}.location-view-content th:nth-child(3),.location-view-content td:nth-child(3){width:28%}}
+
+/* Approved Greenfield Cart Witnessing visual theme */
+.brand{position:relative;overflow:hidden;background:linear-gradient(112deg,#07843c 0%,#006b35 48%,#078c3b 100%);padding:22px 26px;border-radius:26px;gap:22px;min-height:170px;box-shadow:0 10px 26px #075b321c}
+.brand:after{content:"";position:absolute;inset:auto -5% -55% -5%;height:90%;background:linear-gradient(165deg,transparent 18%,#31c85a55 19%,#31c85a55 34%,transparent 35%);pointer-events:none}
+.brand-logo{position:relative;z-index:1;width:180px;height:180px;flex:0 0 180px;border:0;border-radius:50%;background:#fff;padding:5px}
+.brand-copy{position:relative;z-index:1;flex:1;min-width:0}
+.brand-copy h1{font-size:clamp(26px,4vw,48px);line-height:1.03;letter-spacing:-1px;margin:0 0 12px}
+.brand-copy p{font-size:clamp(13px,1.8vw,22px);font-weight:700;line-height:1.2;margin-top:18px}
+.brand-copy h1:after{content:"";display:block;height:5px;max-width:100%;width:95%;margin-top:14px;background:#d5d52b;border-radius:8px}
+.brand-cart{position:relative;z-index:1;width:118px;height:180px;flex:0 0 118px;object-fit:contain;filter:drop-shadow(0 5px 5px #002b1644)}
+#authPanel{padding:26px 30px;border:2px solid #b6dfc4;border-radius:28px;box-shadow:0 10px 25px #0b61321a;margin-top:22px}
+#accessChoice h2{font-size:clamp(27px,3vw,42px);color:#064b27;margin-bottom:8px}
+#accessChoice>p{font-size:clamp(16px,2vw,24px);margin:0 0 22px;color:#52645a}
+#accessChoice .actions{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0}
+#accessChoice .access-link{display:flex;align-items:center;justify-content:center;min-height:88px;border-radius:22px;font-size:clamp(17px,2.2vw,28px);background:linear-gradient(180deg,#08a63e,#007135);box-shadow:inset 0 3px 0 #3be26c55}
+#accessChoice .access-link:before{font-size:1.2em;margin-right:13px;line-height:1}
+#chooseAdminBtn:before{content:"♟"}
+#chooseMemberBtn:before{content:"♟♟";letter-spacing:-8px;margin-right:20px}
+footer.muted{position:relative;isolation:isolate;overflow:hidden;min-height:145px;padding:26px 20px 65px!important;margin-top:0;color:#075b32;font-size:clamp(17px,2.2vw,28px);font-weight:700}
+footer.muted:before,footer.muted:after{content:"";position:absolute;z-index:-1;left:-8%;width:116%;height:110px;border-radius:50% 50% 0 0/45% 45% 0 0;pointer-events:none}
+footer.muted:before{bottom:-48px;background:linear-gradient(110deg,#70df72,#0b873d);transform:rotate(-2deg)}
+footer.muted:after{bottom:-70px;background:linear-gradient(110deg,#087c39,#004e2b);transform:rotate(2deg)}
+@media(max-width:650px){.brand{padding:15px 13px;gap:11px;min-height:112px;border-radius:18px}.brand-logo{width:88px;height:88px;flex-basis:88px}.brand-cart{width:48px;height:92px;flex-basis:48px}.brand-copy h1{font-size:clamp(19px,5.3vw,27px);letter-spacing:-.4px;margin-bottom:5px}.brand-copy h1:after{height:3px;margin-top:7px}.brand-copy p{font-size:11px;margin-top:7px}#authPanel{padding:20px 18px;border-radius:20px}#accessChoice .actions{gap:10px}#accessChoice .access-link{min-height:58px;border-radius:13px;font-size:15px;padding:9px 6px}#accessChoice .access-link:before{font-size:1em;margin-right:6px}#chooseMemberBtn:before{margin-right:12px}footer.muted{min-height:115px;padding-top:18px!important;padding-bottom:55px!important}}
 </style>
 </head>
 <body><main class="wrap">
@@ -42,7 +65,13 @@
 <path d="M110 192Q256 160 402 192" fill="none" stroke="#9aa56a" stroke-width="4"/>
 <text x="256" y="290" text-anchor="middle" fill="#b51218" font-family="Arial,sans-serif" font-weight="800" font-size="58" textLength="330" lengthAdjust="spacingAndGlyphs">CONGREGATION</text>
 <path d="M122 335h78M312 335h78" stroke="#87945d" stroke-width="5" stroke-linecap="round"/>
-<g fill="#075b32" stroke="#075b32" stroke-linejoin="round" stroke-width="5"><path d="M256 350c-31-31-66-34-105-25v55c40-8 74-3 105 25z"/><path d="M256 350c31-31 66-34 105-25v55c-40-8-74-3-105 25z"/><path d="M256 350v55" fill="none" stroke="#fff" stroke-width="5"/></g></svg><div class="brand-copy"><h1>Greenfield Cart Witnessing</h1><p>Congregation Public Witnessing Schedule</p><button type="button" id="installAppBtn" class="install-app-btn" hidden>＋ Install Greenfield App</button></div><svg class="brand-cart" viewBox="0 0 120 220" role="img" aria-label="Cart na may mga publikasyon" xmlns="http://www.w3.org/2000/svg"><g stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M20 45h82l-9 115H30z" fill="#fff"/><path d="M29 58h64v22H29zM28 87h65v22H28zM27 116h66v22H27z" fill="#dcefe3" stroke="#176b45" stroke-width="4"/><path d="M20 45L10 25H2M35 160l-8 25m56-25 8 25" fill="none"/><circle cx="26" cy="192" r="10" fill="#fff"/><circle cx="91" cy="192" r="10" fill="#fff"/></g></svg></header>
+<g fill="#075b32" stroke="#075b32" stroke-linejoin="round" stroke-width="5"><path d="M256 350c-31-31-66-34-105-25v55c40-8 74-3 105 25z"/><path d="M256 350c31-31 66-34 105-25v55c-40-8-74-3-105 25z"/><path d="M256 350v55" fill="none" stroke="#fff" stroke-width="5"/></g></svg><div class="brand-copy"><h1>Greenfield Cart Witnessing</h1><p>Congregation Public Witnessing Schedule</p><button type="button" id="installAppBtn" class="install-app-btn" hidden>＋ Install Greenfield App</button></div><svg class="brand-cart" viewBox="0 0 150 240" role="img" aria-label="Cart na may mga publikasyon" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="cartMetal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#a9c2b4"/></linearGradient></defs>
+<g stroke="url(#cartMetal)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M24 43H8l13 22M28 65h105l-13 128H39z"/><path d="M38 193l-8 25m82-25 8 25"/><circle cx="29" cy="224" r="9" fill="#fff"/><circle cx="119" cy="224" r="9" fill="#fff"/></g>
+<g stroke="#164b32" stroke-width="3"><rect x="36" y="72" width="89" height="34" rx="3" fill="#172c25"/><rect x="39" y="112" width="83" height="32" rx="3" fill="#172c25"/><rect x="42" y="150" width="77" height="31" rx="3" fill="#172c25"/></g>
+<g><rect x="44" y="76" width="73" height="25" rx="2" fill="#f7f3e8"/><rect x="47" y="116" width="67" height="23" rx="2" fill="#e9d7a9"/><rect x="50" y="154" width="61" height="22" rx="2" fill="#e9edf2"/><path d="M50 94h60M53 132h55M56 169h49" stroke="#287d48" stroke-width="3"/></g>
+<path d="M44 70h72l-4-39H48z" fill="#1e3028" stroke="#fff" stroke-width="4"/><rect x="52" y="35" width="56" height="31" rx="2" fill="#dceaf4"/><path d="M58 57q18-20 37 0" stroke="#256a9a" stroke-width="4" fill="none"/>
+</svg></header>
 <section id="authPanel" class="panel">
 <div id="accessChoice"><h2>Pumili ng access</h2><p class="muted">Piliin kung paano ka magpapatuloy.</p><div class="actions"><a class="access-link" id="chooseAdminBtn" href="#adminLoginBox">Admin Login</a><a class="access-link" id="chooseMemberBtn" href="#memberAccessBox">Member access</a></div></div>
 <div id="adminLoginBox" class="hidden"><div class="topline"><h2>Admin Login</h2><a class="access-link secondary" id="backFromAdmin" href="#accessChoice">Bumalik</a></div><div class="grid"><div class="field"><label>Username o Email</label><input id="loginEmail" type="text" autocomplete="username" placeholder="Ilagay ang username o email"></div><div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"></div></div><div class="actions"><button id="loginBtn">Login gamit ang Password</button><button type="button" class="secondary" id="adminPasskeyBtn">◎ Fingerprint Login</button><button class="secondary hidden" id="showSignup">Gumawa ng member account</button></div><div id="authMsg" class="notice hidden"></div>
