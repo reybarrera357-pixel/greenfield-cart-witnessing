@@ -471,24 +471,27 @@ async function showApp(user){memberSessionToken=null;currentUser=user;const {dat
 
 function showCalendarSwipePage(page){
  const calendar=page==='calendar';
- $('calendarPage').classList.toggle('active',calendar);
- $('schedulePage').classList.toggle('active',!calendar);
+ const calendarPage=$('calendarPage'),schedulePage=$('schedulePage');
+ if(!calendarPage||!schedulePage)return;
+ calendarPage.classList.toggle('active',calendar);
+ schedulePage.classList.toggle('active',!calendar);
+ calendarPage.style.setProperty('display',calendar?'block':'none','important');
+ schedulePage.style.setProperty('display',calendar?'none':'block','important');
  $('showCalendarPage').classList.toggle('secondary',!calendar);
  $('showSchedulePage').classList.toggle('secondary',calendar);
 }
 function setupCalendarSwipe(){
- // Manual navigation only: huwag magpalit ng page habang ini-scroll ang schedule.
- // Delegated click handling remains active kahit ma-re-render ang laman ng view.
- document.addEventListener('click',function(e){
-  const button=e.target.closest('#showCalendarPage, #showSchedulePage');
-  if(!button)return;
-  e.preventDefault();
-  e.stopPropagation();
-  const page=button.id==='showCalendarPage'?'calendar':'schedule';
-  showCalendarSwipePage(page);
-  const target=$(page==='calendar'?'calendarPage':'schedulePage');
-  if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
- },true);
+ const calendarButton=$('showCalendarPage'),scheduleButton=$('showSchedulePage');
+ if(calendarButton)calendarButton.onclick=function(e){
+  e.preventDefault();e.stopPropagation();
+  showCalendarSwipePage('calendar');
+  $('calendarPage').scrollIntoView({behavior:'smooth',block:'start'});
+ };
+ if(scheduleButton)scheduleButton.onclick=function(e){
+  e.preventDefault();e.stopPropagation();
+  showCalendarSwipePage('schedule');
+  $('schedulePage').scrollIntoView({behavior:'smooth',block:'start'});
+ };
 }
 
 function renderActiveMembers(){
@@ -588,7 +591,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=31',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=32',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script>
