@@ -86,7 +86,22 @@ document.addEventListener('click',function(event){
 
 function msg(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error')}
 function clearMsg(id){$(id).classList.add('hidden')}
-async function loadMembers(){const {data,error}=await db.from('congregation_members').select('id,full_name').eq('is_active',true).order('full_name');if(error)throw error;members=data||[];const opts='<option value="">Pumili ng pangalan</option>'+members.map(m=>`<option value="${m.id}">${escapeHtml(m.full_name)}</option>`).join('');$('signupMember').innerHTML=opts;$('scheduleMember').innerHTML=opts;$('portalMember').innerHTML=opts;if($('portalMemberSearch'))filterPortalMembers()}
+async function loadMembers(){
+ if(!db)throw new Error('Hindi ma-load ang Supabase database library. I-refresh ang page at tiyaking may internet connection.');
+ const controller=new AbortController();let timeoutId;
+ try{
+  const request=db.from('congregation_members').select('id,full_name').eq('is_active',true).order('full_name').abortSignal(controller.signal);
+  const result=await Promise.race([request,new Promise((_,reject)=>{timeoutId=setTimeout(()=>{controller.abort();reject(new Error('Matagal sumagot ang database (12 segundo). Pindutin ang Subukang muli o i-refresh ang page.'))},12000)})]);
+  if(result.error)throw result.error;
+  members=result.data||[];
+  if(!members.length)throw new Error('Walang active member na naibalik ng database. Pakisuri ang member list sa Supabase.');
+  const opts='<option value="">Pumili ng pangalan</option>'+members.map(m=>`<option value="${m.id}">${escapeHtml(m.full_name)}</option>`).join('');
+  $('signupMember').innerHTML=opts;$('scheduleMember').innerHTML=opts;$('portalMember').innerHTML=opts;
+  if($('portalMemberSearch'))filterPortalMembers();
+  clearMsg('portalMsg');clearMsg('authMsg');
+  return members.length;
+ }finally{if(timeoutId)clearTimeout(timeoutId)}
+}
 function filterPortalMembers(){
  const query=String($('portalMemberSearch')?.value||'').trim().toLocaleLowerCase();
  const selected=$('portalMember').value;
