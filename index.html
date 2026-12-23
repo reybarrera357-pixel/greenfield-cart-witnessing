@@ -477,11 +477,18 @@ function showCalendarSwipePage(page){
  $('showSchedulePage').classList.toggle('secondary',calendar);
 }
 function setupCalendarSwipe(){
- // Huwag gumamit ng automatic touch-swipe: nagdudulot ito ng aksidenteng
- // pagbalik sa Calendar habang ini-scroll ang malapad na schedule table.
- // Gamitin ang malinaw na navigation buttons para magpalit ng page.
- $('showCalendarPage').onclick=()=>showCalendarSwipePage('calendar');
- $('showSchedulePage').onclick=()=>showCalendarSwipePage('schedule');
+ // Manual navigation only: huwag magpalit ng page habang ini-scroll ang schedule.
+ // Delegated click handling remains active kahit ma-re-render ang laman ng view.
+ document.addEventListener('click',function(e){
+  const button=e.target.closest('#showCalendarPage, #showSchedulePage');
+  if(!button)return;
+  e.preventDefault();
+  e.stopPropagation();
+  const page=button.id==='showCalendarPage'?'calendar':'schedule';
+  showCalendarSwipePage(page);
+  const target=$(page==='calendar'?'calendarPage':'schedulePage');
+  if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+ },true);
 }
 
 function renderActiveMembers(){
