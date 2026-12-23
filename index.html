@@ -491,9 +491,14 @@ window.gcShowCalendarPage=function(page){
 function setupCalendarSwipe(){
  const calendarButton=document.getElementById('showCalendarPage');
  const scheduleButton=document.getElementById('showSchedulePage');
- if(calendarButton)calendarButton.setAttribute('onclick',"window.gcShowCalendarPage('calendar');return false");
- if(scheduleButton)scheduleButton.setAttribute('onclick',"window.gcShowCalendarPage('schedule');return false");
+ if(calendarButton){
+  calendarButton.onclick=function(event){event.preventDefault();showCalendarSwipePage('calendar');document.getElementById('calendarPage')?.scrollIntoView({behavior:'smooth',block:'start'});};
+ }
+ if(scheduleButton){
+  scheduleButton.onclick=function(event){event.preventDefault();showCalendarSwipePage('schedule');document.getElementById('schedulePage')?.scrollIntoView({behavior:'smooth',block:'start'});};
+ }
 }
+setupCalendarSwipe();
 
 function renderActiveMembers(){
  const active=new Map();
