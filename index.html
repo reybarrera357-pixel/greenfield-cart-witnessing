@@ -155,6 +155,10 @@ let db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,S
 let currentUser=null,profile=null,editingId=null,members=[],scheduleData=[],viewLocation='CALIWAG',calendarDate=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0');
 
 const $=id=>document.getElementById(id);
+const LAST_MEMBER_KEY='greenfield_last_member_id_v1';
+function getLastMemberId(){try{return localStorage.getItem(LAST_MEMBER_KEY)||''}catch(e){return ''}}
+function rememberMemberId(id){try{if(id)localStorage.setItem(LAST_MEMBER_KEY,String(id))}catch(e){console.warn('Hindi available ang local name memory:',e)}}
+
 // Critical actions are handled in the capture phase so stale or failed
 // later initialization cannot swallow the Logout and Submit clicks.
 document.addEventListener('click',function(event){
@@ -224,6 +228,8 @@ async function loadMembers(){
   if(!members.length)throw new Error('Walang active member na naibalik ng database.');
   const opts='<option value="">Pumili ng pangalan</option>'+members.map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.full_name)+'</option>').join('');
   ['signupMember','scheduleMember','portalMember','pinMemberSelect'].forEach(id=>{const el=$(id);if(el)el.innerHTML=opts});
+  const remembered=getLastMemberId();
+  if(remembered&&members.some(m=>String(m.id)===remembered))$('portalMember').value=remembered;
   if($('portalMemberSearch')&&$('portalMember')&&typeof filterPortalMembers==='function')filterPortalMembers();
   clearMsg('portalMsg');clearMsg('authMsg');return members.length;
  }finally{if(timeoutId)clearTimeout(timeoutId)}
@@ -513,7 +519,7 @@ $('loginBtn').onclick=login;$('adminPasskeyBtn').onclick=loginAdminWithPasskey;$
  // Reload to discard every in-memory session and return to the access screen.
  window.location.replace(window.location.pathname+'?loggedout='+Date.now());
 };
-$('logoutBtn').onclick=window.gcLogout;$('portalMember').addEventListener('change',updateMemberFingerprintAvailability);$('portalMemberSearch').addEventListener('input',()=>{filterPortalMembers();updateMemberFingerprintAvailability()});// Member login is handled by the early capture listener above.$('enablePasskeyBtn').onclick=enableMemberPasskey;$('generateAllMemberPins').onclick=generateAllMemberPins;$('copyAllMemberPins').onclick=()=>navigator.clipboard.writeText($('allMemberPinsOutput').value).then(()=>msg('pinManagementMsg','Nakopya ang PIN list.'));$('createAdminBtn').onclick=createAdmin;$('saveMemberPin').onclick=saveMemberPin;$('generateMemberPin').onclick=generateMemberPin;$('refreshPinMembers').onclick=loadPinMembers;$('refreshAdminsBtn').onclick=loadAdmins;
+$('logoutBtn').onclick=window.gcLogout;$('portalMember').addEventListener('change',()=>{rememberMemberId($('portalMember').value);updateMemberFingerprintAvailability()});$('portalMemberSearch').addEventListener('input',()=>{filterPortalMembers();updateMemberFingerprintAvailability()});// Member login is handled by the early capture listener above.$('enablePasskeyBtn').onclick=enableMemberPasskey;$('generateAllMemberPins').onclick=generateAllMemberPins;$('copyAllMemberPins').onclick=()=>navigator.clipboard.writeText($('allMemberPinsOutput').value).then(()=>msg('pinManagementMsg','Nakopya ang PIN list.'));$('createAdminBtn').onclick=createAdmin;$('saveMemberPin').onclick=saveMemberPin;$('generateMemberPin').onclick=generateMemberPin;$('refreshPinMembers').onclick=loadPinMembers;$('refreshAdminsBtn').onclick=loadAdmins;
 (async()=>{try{loadHourlyTimes();setupCalendarSwipe();await updateMemberFingerprintAvailability();window.matchMedia('(display-mode: standalone)').addEventListener?.('change',updateMemberFingerprintAvailability);await loadMembers();await ensureDb();const {data}=await db.auth.getSession();if(data.session)await showApp(data.session.user)}catch(e){
  const detail='Hindi ma-load ang member list: '+(e&&e.message?e.message:String(e));
  msg('authMsg',detail,true);msg('portalMsg',detail,true);
@@ -548,7 +554,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=26',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=27',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script>
