@@ -75,6 +75,18 @@ footer.muted:after{bottom:-70px;background:linear-gradient(110deg,#087c39,#004e2
  .schedule-entry-cell{line-height:1.25}
  .schedule-entry-actions{padding-top:6px}
 }
+
+/* Show remaining member capacity for each hourly slot */
+.schedule-entry-head,.schedule-entry{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.85fr) minmax(0,.75fr)}
+.slot-status{display:inline-block;padding:5px 7px;border-radius:7px;font-size:12px;font-weight:700;white-space:nowrap}
+.slot-open{background:#e0f3e6;color:#176b45}
+.slot-full{background:#fce8e6;color:#a12b25}
+@media(max-width:650px){
+ .schedule-entry-head,.schedule-entry{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,.78fr) minmax(0,.65fr);column-gap:5px}
+ .schedule-entry-head{font-size:11px;padding:7px 4px}
+ .schedule-entry{font-size:12px;padding:9px 4px}
+ .slot-status{font-size:10px;padding:4px 5px;white-space:normal}
+}
 </style>
 </head>
 <body><main class="wrap">
@@ -379,8 +391,9 @@ function renderSelectedSchedules(){
  $('selectedDateLabel').textContent=new Date(selectedCalendarDate+'T00:00:00').toLocaleDateString('fil-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
  $('viewLocationChoices').innerHTML=CART_LOCATIONS.map(loc=>{const count=selected.filter(s=>String(s.location||'')===loc).length;return '<button type="button" class="location-choice'+(viewLocation===loc?' active':'')+'" data-view-location="'+escapeHtml(loc)+'">'+escapeHtml(loc)+' <span style="opacity:.85">('+count+')</span></button>'}).join('');
  const entries=selected.filter(s=>String(s.location||'')===viewLocation).sort((a,b)=>String(a.start_time||'').localeCompare(String(b.start_time||''))||String(a.member_name||'').localeCompare(String(b.member_name||'')));
- const rows=entries.map(s=>'<div class="schedule-entry"><div class="schedule-entry-cell"><span class="schedule-entry-label">Member</span><strong>'+escapeHtml(s.member_name)+'</strong></div><div class="schedule-entry-cell"><span class="schedule-entry-label">Time</span><span>'+escapeHtml(formatScheduleTime(s.start_time))+'–'+escapeHtml(formatScheduleTime(s.end_time))+'</span></div><div class="schedule-entry-cell"><span class="schedule-entry-label">Notes</span><span>'+escapeHtml(s.notes||'—')+'</span></div>'+(profile.role==='admin'?'<div class="schedule-entry-actions"><button class="secondary" onclick="editSchedule(\\''+s.id+'\\')">Edit</button> <button class="danger" onclick="deleteSchedule(\\''+s.id+'\\')">Delete</button></div>':'')+'</div>').join('');
- $('viewLocationSchedules').innerHTML='<div class="location-view-card active"><strong>'+escapeHtml(viewLocation)+'</strong><div class="location-view-content">'+(entries.length?'<div class="schedule-entry-list"><div class="schedule-entry-head"><span>Member</span><span>Time</span><span>Notes</span></div>'+rows+'</div>':'<div class="empty">Walang schedule sa location na ito sa napiling petsa.</div>')+'</div></div>';
+ const slotCounts={};entries.forEach(s=>{const key=String(s.start_time||'');slotCounts[key]=(slotCounts[key]||0)+1});
+ const rows=entries.map(s=>{const count=slotCounts[String(s.start_time||'')]||0;const remaining=Math.max(0,4-count);return '<div class="schedule-entry"><div class="schedule-entry-cell"><strong>'+escapeHtml(s.member_name)+'</strong></div><div class="schedule-entry-cell">'+escapeHtml(formatScheduleTime(s.start_time))+'–'+escapeHtml(formatScheduleTime(s.end_time))+'</div><div class="schedule-entry-cell"><span class="slot-status '+(remaining===0?'slot-full':'slot-open')+'">'+count+'/4 '+(remaining===0?'Puno':remaining+' bakante')+'</span></div><div class="schedule-entry-cell">'+escapeHtml(s.notes||'—')+'</div>'+(profile.role==='admin'?'<div class="schedule-entry-actions"><button class="secondary" onclick="editSchedule(\\''+s.id+'\\')">Edit</button> <button class="danger" onclick="deleteSchedule(\\''+s.id+'\\')">Delete</button></div>':'')+'</div>'}).join('');
+ $('viewLocationSchedules').innerHTML='<div class="location-view-card active"><strong>'+escapeHtml(viewLocation)+'</strong><div class="location-view-content">'+(entries.length?'<div class="schedule-entry-list"><div class="schedule-entry-head"><span>Member</span><span>Time</span><span>Slots</span><span>Notes</span></div>'+rows+'</div>':'<div class="empty">Walang schedule sa location na ito sa napiling petsa.</div>')+'</div></div>';
  $('scheduleRows').innerHTML=entries.map(s=>'<tr><td>'+escapeHtml(s.location)+'</td><td>'+escapeHtml(s.member_name)+'</td><td>'+escapeHtml(formatScheduleTime(s.start_time))+'–'+escapeHtml(formatScheduleTime(s.end_time))+'</td><td>'+escapeHtml(s.notes||'')+'</td>'+(profile.role==='admin'?'<td><button class="secondary" onclick="editSchedule(\\''+s.id+'\\')">Edit</button> <button class="danger" onclick="deleteSchedule(\\''+s.id+'\\')">Delete</button></td>':'')+'</tr>').join('');
 }
 $('viewLocationChoices').addEventListener('click',e=>{const b=e.target.closest('[data-view-location]');if(!b)return;viewLocation=b.dataset.viewLocation;renderSelectedSchedules()});
