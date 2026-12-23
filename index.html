@@ -56,6 +56,25 @@ footer.muted:before,footer.muted:after{content:"";position:absolute;z-index:-1;l
 footer.muted:before{bottom:-48px;background:linear-gradient(110deg,#70df72,#0b873d);transform:rotate(-2deg)}
 footer.muted:after{bottom:-70px;background:linear-gradient(110deg,#087c39,#004e2b);transform:rotate(2deg)}
 @media(max-width:650px){.brand{padding:15px 13px;gap:11px;min-height:112px;border-radius:18px}.brand-logo{width:88px;height:88px;flex-basis:88px}.brand-cart{width:70px;height:150px;flex-basis:70px}.brand-copy h1{font-size:clamp(19px,5.3vw,27px);letter-spacing:-.4px;margin-bottom:5px}.brand-copy h1:after{height:3px;margin-top:7px}.brand-copy p{font-size:11px;margin-top:7px}#authPanel{padding:20px 18px;border-radius:20px}#accessChoice .actions{gap:10px}#accessChoice .access-link{min-height:58px;border-radius:13px;font-size:15px;padding:9px 6px}#accessChoice .access-link:before{font-size:1em;margin-right:6px}#chooseMemberBtn:before{margin-right:12px}footer.muted{min-height:115px;padding-top:18px!important;padding-bottom:55px!important}}
+
+/* Compact schedule rows for phone and desktop */
+.schedule-entry-list{display:flex;flex-direction:column;gap:0}
+.schedule-entry-head,.schedule-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.9fr);column-gap:12px;align-items:center}
+.schedule-entry-head{padding:8px 10px;color:#345440;font-weight:700;background:#e4f1e9;border-radius:8px;font-size:13px}
+.schedule-entry{padding:13px 10px;border-bottom:1px solid #d5e4da;min-height:0;font-size:14px;line-height:1.3}
+.schedule-entry:last-child{border-bottom:0}
+.schedule-entry-cell{min-width:0;overflow-wrap:anywhere}
+.schedule-entry-label{display:none}
+.schedule-entry-actions{grid-column:1/-1;padding-top:8px}
+@media(max-width:650px){
+ .location-view-card{padding:10px;margin:8px 0}
+ .location-view-content{margin-top:7px}
+ .schedule-entry-head,.schedule-entry{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.8fr);column-gap:7px}
+ .schedule-entry-head{padding:7px 6px;font-size:12px}
+ .schedule-entry{padding:10px 6px;font-size:13px;min-height:0}
+ .schedule-entry-cell{line-height:1.25}
+ .schedule-entry-actions{padding-top:6px}
+}
 </style>
 </head>
 <body><main class="wrap">
@@ -360,8 +379,9 @@ function renderSelectedSchedules(){
  $('selectedDateLabel').textContent=new Date(selectedCalendarDate+'T00:00:00').toLocaleDateString('fil-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
  $('viewLocationChoices').innerHTML=CART_LOCATIONS.map(loc=>{const count=selected.filter(s=>String(s.location||'')===loc).length;return '<button type="button" class="location-choice'+(viewLocation===loc?' active':'')+'" data-view-location="'+escapeHtml(loc)+'">'+escapeHtml(loc)+' <span style="opacity:.85">('+count+')</span></button>'}).join('');
  const entries=selected.filter(s=>String(s.location||'')===viewLocation).sort((a,b)=>String(a.start_time||'').localeCompare(String(b.start_time||''))||String(a.member_name||'').localeCompare(String(b.member_name||'')));
- $('viewLocationSchedules').innerHTML='<div class="location-view-card active"><strong>'+escapeHtml(viewLocation)+'</strong><div class="location-view-content">'+(entries.length?'<div class="tablewrap"><table style="min-width:480px"><thead><tr><th>Member</th><th>Time</th><th>Notes</th>'+(profile.role==='admin'?'<th>Actions</th>':'')+'</tr></thead><tbody>'+entries.map(s=>'<tr><td>'+escapeHtml(s.member_name)+'</td><td>'+escapeHtml(formatScheduleTime(s.start_time))+'–'+escapeHtml(formatScheduleTime(s.end_time))+'</td><td>'+escapeHtml(s.notes||'')+'</td>'+(profile.role==='admin'?'<td><button class="secondary" onclick="editSchedule(\''+s.id+'\')">Edit</button> <button class="danger" onclick="deleteSchedule(\''+s.id+'\')">Delete</button></td>':'')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty">Walang schedule sa location na ito sa napiling petsa.</div>')+'</div></div>';
- $('scheduleRows').innerHTML=entries.map(s=>'<tr><td>'+escapeHtml(s.location)+'</td><td>'+escapeHtml(s.member_name)+'</td><td>'+escapeHtml(formatScheduleTime(s.start_time))+'–'+escapeHtml(formatScheduleTime(s.end_time))+'</td><td>'+escapeHtml(s.notes||'')+'</td>'+(profile.role==='admin'?'<td><button class="secondary" onclick="editSchedule(\''+s.id+'\')">Edit</button> <button class="danger" onclick="deleteSchedule(\''+s.id+'\')">Delete</button></td>':'')+'</tr>').join('');
+ const rows=entries.map(s=>'<div class="schedule-entry"><div class="schedule-entry-cell"><span class="schedule-entry-label">Member</span><strong>'+escapeHtml(s.member_name)+'</strong></div><div class="schedule-entry-cell"><span class="schedule-entry-label">Time</span><span>'+escapeHtml(formatScheduleTime(s.start_time))+'–'+escapeHtml(formatScheduleTime(s.end_time))+'</span></div><div class="schedule-entry-cell"><span class="schedule-entry-label">Notes</span><span>'+escapeHtml(s.notes||'—')+'</span></div>'+(profile.role==='admin'?'<div class="schedule-entry-actions"><button class="secondary" onclick="editSchedule(\\''+s.id+'\\')">Edit</button> <button class="danger" onclick="deleteSchedule(\\''+s.id+'\\')">Delete</button></div>':'')+'</div>').join('');
+ $('viewLocationSchedules').innerHTML='<div class="location-view-card active"><strong>'+escapeHtml(viewLocation)+'</strong><div class="location-view-content">'+(entries.length?'<div class="schedule-entry-list"><div class="schedule-entry-head"><span>Member</span><span>Time</span><span>Notes</span></div>'+rows+'</div>':'<div class="empty">Walang schedule sa location na ito sa napiling petsa.</div>')+'</div></div>';
+ $('scheduleRows').innerHTML=entries.map(s=>'<tr><td>'+escapeHtml(s.location)+'</td><td>'+escapeHtml(s.member_name)+'</td><td>'+escapeHtml(formatScheduleTime(s.start_time))+'–'+escapeHtml(formatScheduleTime(s.end_time))+'</td><td>'+escapeHtml(s.notes||'')+'</td>'+(profile.role==='admin'?'<td><button class="secondary" onclick="editSchedule(\\''+s.id+'\\')">Edit</button> <button class="danger" onclick="deleteSchedule(\\''+s.id+'\\')">Delete</button></td>':'')+'</tr>').join('');
 }
 $('viewLocationChoices').addEventListener('click',e=>{const b=e.target.closest('[data-view-location]');if(!b)return;viewLocation=b.dataset.viewLocation;renderSelectedSchedules()});
 async function loadSchedules(){if(memberSessionToken){try{const result=await portalCall({action:'member_list',session:memberSessionToken});scheduleData=result.schedules||[];renderCalendar()}catch(e){$('scheduleRows').innerHTML='<tr><td colspan="5" class="empty">'+escapeHtml(e.message)+'</td></tr>'}return}const {data,error}=await db.from('schedules').select('id,member_name,schedule_date,start_time,end_time,location,notes').order('schedule_date',{ascending:true}).order('start_time',{ascending:true});if(error){$('scheduleRows').innerHTML='<tr><td colspan="5" class="empty">'+escapeHtml(error.message)+'</td></tr>';return}scheduleData=data||[];renderCalendar()}
