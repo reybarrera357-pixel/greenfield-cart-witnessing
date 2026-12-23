@@ -1,20 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-<title id="title">Greenfield Cart Witnessing</title>
-<desc id="desc">An open Bible above a small literature cart.</desc>
-<circle cx="256" cy="256" r="244" fill="#176b45" stroke="#ffffff" stroke-width="12"/>
-<circle cx="256" cy="256" r="222" fill="none" stroke="#ffffff" stroke-width="5"/>
-<g stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
-<path d="M88 151q67-25 139 13v128q-72-38-139-13z" fill="#ffffff"/>
-<path d="M366 151q-67-25-139 13v128q72-38 139-13z" fill="#ffffff"/>
-<path d="M227 164v128M106 176q49-10 99 13M278 189q39-23 76-13" fill="none" stroke="#176b45" stroke-width="7"/>
-<path d="M128 206h53M128 229h53M306 206h39M306 229h39" fill="none" stroke="#176b45" stroke-width="6"/>
-</g>
-<g stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
-<path d="M164 325h218l-22 91H190z" fill="#ffffff"/>
-<path d="M181 344h179l-12 54H197z" fill="#dcefe3" stroke="#176b45" stroke-width="6"/>
-<path d="M164 325l-17-34h-28" fill="none"/>
-<path d="M205 416l-10 24m143-24 10 24" fill="none"/>
-<circle cx="193" cy="448" r="14" fill="#ffffff"/>
-<circle cx="341" cy="448" r="14" fill="#ffffff"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc"><title id="title">Greenfield Congregation</title><desc id="desc">Greenfield Congregation with an open Bible.</desc>
+<circle cx="256" cy="256" r="244" fill="#fff" stroke="#176b45" stroke-width="12"/><circle cx="256" cy="256" r="222" fill="none" stroke="#9aa56a" stroke-width="5"/>
+<text x="256" y="174" text-anchor="middle" fill="#075b32" font-family="cursive" font-style="italic" font-weight="700" font-size="76">Greenfield</text><path d="M110 192Q256 160 402 192" fill="none" stroke="#9aa56a" stroke-width="4"/>
+<text x="256" y="290" text-anchor="middle" fill="#b51218" font-family="Arial,sans-serif" font-weight="800" font-size="58" textLength="330" lengthAdjust="spacingAndGlyphs">CONGREGATION</text>
+<path d="M122 335h78M312 335h78" stroke="#87945d" stroke-width="5" stroke-linecap="round"/>
+<g fill="#075b32" stroke="#075b32" stroke-linejoin="round" stroke-width="5"><path d="M256 350c-31-31-66-34-105-25v55c40-8 74-3 105 25z"/><path d="M256 350c31-31 66-34 105-25v55c-40-8-74-3-105 25z"/><path d="M256 350v55" fill="none" stroke="#fff" stroke-width="5"/></g></svg>
