@@ -244,20 +244,9 @@ function showCalendarSwipePage(page){
  $('showSchedulePage').classList.toggle('secondary',calendar);
 }
 function setupCalendarSwipe(){
- const track=$('calendarSwipeTrack');let startX=0,startY=0,startedOnTable=false;
- track.addEventListener('touchstart',e=>{
-  if(!e.touches||e.touches.length!==1){startedOnTable=true;return}
-  const target=e.target;
-  startedOnTable=!!(target.closest('.tablewrap,button,input,select,textarea,a,[contenteditable="true"]'));
-  startX=e.touches[0].clientX;startY=e.touches[0].clientY;
- },{passive:true});
- track.addEventListener('touchend',e=>{
-  if(startedOnTable||!e.changedTouches||!e.changedTouches.length)return;
-  const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
-  if(Math.abs(dx)<90||Math.abs(dx)<Math.abs(dy)*1.6)return;
-  showCalendarSwipePage(dx<0?'schedule':'calendar');
- },{passive:true});
- track.addEventListener('touchcancel',()=>{startedOnTable=true},{passive:true});
+ // Huwag gumamit ng automatic touch-swipe: nagdudulot ito ng aksidenteng
+ // pagbalik sa Calendar habang ini-scroll ang malapad na schedule table.
+ // Gamitin ang malinaw na navigation buttons para magpalit ng page.
  $('showCalendarPage').onclick=()=>showCalendarSwipePage('calendar');
  $('showSchedulePage').onclick=()=>showCalendarSwipePage('schedule');
 }
