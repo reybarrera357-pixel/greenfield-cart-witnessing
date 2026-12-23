@@ -471,27 +471,28 @@ async function showApp(user){memberSessionToken=null;currentUser=user;const {dat
 
 function showCalendarSwipePage(page){
  const calendar=page==='calendar';
- const calendarPage=$('calendarPage'),schedulePage=$('schedulePage');
+ const calendarPage=document.getElementById('calendarPage');
+ const schedulePage=document.getElementById('schedulePage');
  if(!calendarPage||!schedulePage)return;
  calendarPage.classList.toggle('active',calendar);
  schedulePage.classList.toggle('active',!calendar);
- calendarPage.style.setProperty('display',calendar?'block':'none','important');
- schedulePage.style.setProperty('display',calendar?'none':'block','important');
- $('showCalendarPage').classList.toggle('secondary',!calendar);
- $('showSchedulePage').classList.toggle('secondary',calendar);
+ calendarPage.style.display=calendar?'block':'none';
+ schedulePage.style.display=calendar?'none':'block';
+ const calendarButton=document.getElementById('showCalendarPage');
+ const scheduleButton=document.getElementById('showSchedulePage');
+ if(calendarButton)calendarButton.classList.toggle('secondary',!calendar);
+ if(scheduleButton)scheduleButton.classList.toggle('secondary',calendar);
 }
+window.gcShowCalendarPage=function(page){
+ showCalendarSwipePage(page);
+ const target=document.getElementById(page==='calendar'?'calendarPage':'schedulePage');
+ if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+};
 function setupCalendarSwipe(){
- const calendarButton=$('showCalendarPage'),scheduleButton=$('showSchedulePage');
- if(calendarButton)calendarButton.onclick=function(e){
-  e.preventDefault();e.stopPropagation();
-  showCalendarSwipePage('calendar');
-  $('calendarPage').scrollIntoView({behavior:'smooth',block:'start'});
- };
- if(scheduleButton)scheduleButton.onclick=function(e){
-  e.preventDefault();e.stopPropagation();
-  showCalendarSwipePage('schedule');
-  $('schedulePage').scrollIntoView({behavior:'smooth',block:'start'});
- };
+ const calendarButton=document.getElementById('showCalendarPage');
+ const scheduleButton=document.getElementById('showSchedulePage');
+ if(calendarButton)calendarButton.setAttribute('onclick',"window.gcShowCalendarPage('calendar');return false");
+ if(scheduleButton)scheduleButton.setAttribute('onclick',"window.gcShowCalendarPage('schedule');return false");
 }
 
 function renderActiveMembers(){
@@ -591,7 +592,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=32',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=33',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script>
