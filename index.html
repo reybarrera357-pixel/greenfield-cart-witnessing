@@ -239,11 +239,16 @@ function serializePasskeyCredential(credential,registration){
  if(registration)return {...base,response:{attestationObject:bytesToB64url(response.attestationObject),clientDataJSON:bytesToB64url(response.clientDataJSON),transports:response.getTransports?response.getTransports():[]}};
  return {...base,response:{authenticatorData:bytesToB64url(response.authenticatorData),clientDataJSON:bytesToB64url(response.clientDataJSON),signature:bytesToB64url(response.signature),userHandle:response.userHandle?bytesToB64url(response.userHandle):null}};
 }
-function showMemberApp(result,memberId,passkeyAuthenticated=false){
- memberSessionToken=result.session;profile={full_name:result.full_name,role:"member",congregation_member_id:memberId};currentUser=null;
- $("authPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");$("welcome").textContent="Naka-login bilang "+profile.full_name;$("roleBadge").textContent="MEMBER";
- $("activeMembersPanel").classList.add("hidden");$("memberField").classList.add("hidden");$("actionsHead").classList.add("hidden");$("scheduleMember").value=memberId;
- $("enablePasskeyBtn").classList.toggle("hidden",passkeyAuthenticated);$("passkeyStatus").classList.toggle("hidden",!passkeyAuthenticated);loadSchedules();
+async function showMemberApp(result,memberId,passkeyAuthenticated=false){
+ memberSessionToken=result.session;profile={full_name:result.full_name||"Member",role:"member",congregation_member_id:memberId};currentUser=null;
+ const authPanel=$("authPanel"),appPanel=$("appPanel");
+ if(authPanel)authPanel.classList.add("hidden");
+ if(appPanel){appPanel.classList.remove("hidden");appPanel.removeAttribute("hidden");}
+ $("welcome").textContent="Naka-login bilang "+profile.full_name;$("roleBadge").textContent="MEMBER";
+ ["activeMembersPanel","memberField","actionsHead"].forEach(id=>$(id)?.classList.add("hidden"));
+ if($("scheduleMember"))$("scheduleMember").value=memberId;
+ $("enablePasskeyBtn")?.classList.toggle("hidden",passkeyAuthenticated);$("passkeyStatus")?.classList.toggle("hidden",!passkeyAuthenticated);
+ try{await loadSchedules();}catch(e){msg("portalMsg","Matagumpay ang login, pero hindi na-load ang schedule: "+(e.message||String(e)),true);}
 }
 async function loginWithPasskey(){
  clearMsg("portalMsg");
@@ -256,7 +261,7 @@ async function loginWithPasskey(){
   const credential=await navigator.credentials.get({publicKey:preparePublicKeyOptions(start.options)});
   if(!credential)throw new Error("Kinansela ang fingerprint login.");
   const result=await portalCall({action:"passkey_auth_verify",member_id:memberId,credential:serializePasskeyCredential(credential,false)});
-  showMemberApp(result,memberId,true);
+  await showMemberApp(result,memberId,true);
  }catch(e){msg("portalMsg",e.name==="NotAllowedError"?"Hindi natuloy ang fingerprint scan. Subukan muli o gamitin ang PIN.":(e.message||"Hindi nagtagumpay ang fingerprint login."),true)}
  finally{btn.disabled=false;btn.innerHTML='<span aria-hidden="true">◎</span> Fingerprint Login'}
 }
@@ -275,7 +280,7 @@ async function enableMemberPasskey(){
  finally{btn.disabled=false}
 }
 
-async function portalLogin(){clearMsg('portalMsg');const member_id=$('portalMember').value,pin=$('portalPin').value.trim();if(!member_id)return msg('portalMsg','Piliin muna ang iyong pangalan.',true);if(!/^[0-9]{6,10}$/.test(pin))return msg('portalMsg','Ilagay ang personal PIN na 6 hanggang 10 digit.',true);const b=$('portalLoginBtn');b.disabled=true;b.textContent='Nagla-login...';try{const result=await portalCall({action:'login',member_id,pin});showMemberApp(result,member_id)}catch(e){msg('portalMsg',e.message,true)}finally{b.disabled=false;b.textContent='Login'}}
+async function portalLogin(){clearMsg('portalMsg');const member_id=$('portalMember').value,pin=$('portalPin').value.trim();if(!member_id)return msg('portalMsg','Piliin muna ang iyong pangalan.',true);if(!/^[0-9]{6,10}$/.test(pin))return msg('portalMsg','Ilagay ang personal PIN na 6 hanggang 10 digit.',true);const b=$('portalLoginBtn');b.disabled=true;b.textContent='Nagla-login...';try{const result=await portalCall({action:'login',member_id,pin});await showMemberApp(result,member_id)}catch(e){msg('portalMsg',e.message,true)}finally{b.disabled=false;b.textContent='Login'}}
 
 window.portalLogin=portalLogin;window.loginWithPasskey=loginWithPasskey;
 
