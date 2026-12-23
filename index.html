@@ -102,7 +102,7 @@ footer.muted:after{bottom:-70px;background:linear-gradient(110deg,#087c39,#004e2
 <div id="adminLoginBox" class="hidden"><div class="topline"><h2>Admin Login</h2><a class="access-link secondary" id="backFromAdmin" href="#accessChoice">Bumalik</a></div><input id="loginEmail" type="hidden" value=""><input id="loginPassword" type="hidden" value=""><div class="actions"><button type="button" id="adminPasskeyBtn">◎ Mag-login gamit ang Fingerprint</button></div><div class="field" style="margin-top:12px"><label>Admin PIN (6–10 digits)</label><input id="adminLoginPin" type="password" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="Ilagay ang Admin PIN"></div><div class="actions"><button type="button" class="secondary" id="adminPinLoginBtn">Mag-login gamit ang PIN</button></div><button class="secondary hidden" id="showSignup">Gumawa ng member account</button><p class="muted">Walang username o email na kailangan.</p><div id="authMsg" class="notice hidden"></div>
 <div id="signupBox" class="hidden" style="margin-top:20px"><h2>Member registration</h2><p class="muted">Piliin ang iyong pangalan sa listahan. Gumamit ng sariling email at password.</p><div class="grid"><div class="field full"><label>Pangalan ng member</label><select id="signupMember"><option value="">Loading member list...</option></select></div><div class="field"><label>Email</label><input id="signupEmail" type="email" placeholder="iyong email"></div><div class="field"><label>Password (minimum 6 characters)</label><input id="signupPassword" type="password" minlength="6"></div></div><div class="actions"><button id="signupBtn">Register</button><button class="secondary" id="hideSignup">Cancel</button></div></div>
 </div>
-<div id="memberAccessBox" class="panel hidden" style="margin-top:18px"><div class="topline"><h2>Member Login</h2><a class="access-link secondary" id="backFromMember" href="#accessChoice">Bumalik</a></div><p class="muted">Piliin ang iyong pangalan at ilagay ang personal PIN.</p><div class="grid"><div class="field full"><label>Hanapin ang pangalan</label><input id="portalMemberSearch" type="search" autocomplete="off" placeholder="I-type ang pangalan ng member"><label>Buong pangalan</label><select id="portalMember" size="5"><option value="">Loading member list...</option></select></div><div class="field full"><label>Personal PIN (6–10 digits)</label><input id="portalPin" type="password" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="Ilagay ang iyong PIN"></div></div><div class="actions"><button id="portalLoginBtn" onclick="window.portalLogin && window.portalLogin()">Login gamit ang PIN</button><button type="button" class="secondary" id="portalPasskeyBtn" onclick="window.loginWithPasskey && window.loginWithPasskey()"><span aria-hidden="true">◎</span> Fingerprint Login</button></div><div id="portalMsg" class="notice hidden"></div></div>
+<div id="memberAccessBox" class="panel hidden" style="margin-top:18px"><div class="topline"><h2>Member Login</h2><a class="access-link secondary" id="backFromMember" href="#accessChoice">Bumalik</a></div><p class="muted">Piliin ang iyong pangalan at ilagay ang personal PIN.</p><div class="grid"><div class="field full"><label>Hanapin ang pangalan</label><input id="portalMemberSearch" type="search" autocomplete="off" placeholder="I-type ang pangalan ng member"><label>Buong pangalan</label><select id="portalMember" size="1"><option value="">Loading member list...</option></select></div><div class="field full"><label>Personal PIN (6–10 digits)</label><input id="portalPin" type="password" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="Ilagay ang iyong PIN"></div></div><div class="actions"><button id="portalLoginBtn" onclick="window.portalLogin && window.portalLogin()">Login gamit ang PIN</button><button type="button" class="secondary" id="portalPasskeyBtn" onclick="window.loginWithPasskey && window.loginWithPasskey()"><span aria-hidden="true">◎</span> Fingerprint Login</button></div><div id="portalMsg" class="notice hidden"></div></div>
 </section>
 <section id="appPanel" class="hidden">
 <div class="panel topline"><div><h2 style="margin:0">Schedule dashboard</h2><div id="welcome" class="muted"></div></div><div id="adminPinSetupPanel" class="panel hidden"><h3>Admin PIN</h3><p class="muted">Magtakda o magpalit ng sariling Admin PIN bilang alternatibo sa fingerprint.</p><div class="field"><label>Bagong Admin PIN (6–10 digits)</label><input id="adminSetPin" type="password" inputmode="numeric" maxlength="10" autocomplete="new-password"></div><div class="actions"><button type="button" id="saveAdminPinBtn">I-save ang Admin PIN</button></div><div id="adminPinSetupMsg" class="notice hidden"></div></div><div class="actions" style="margin:0"><span id="roleBadge" class="status"></span><span id="passkeyStatus" class="status hidden" role="status">✓ Fingerprint Activated</span><button class="secondary hidden" id="enablePasskeyBtn" type="button">I-activate ang Fingerprint</button><button class="secondary hidden" id="adminPasskeySetupBtn" type="button">I-activate ang Admin Fingerprint</button><button class="secondary" id="refreshBtn">Refresh</button><button type="button" class="secondary" id="logoutBtn" onclick="window.gcLogout && window.gcLogout()">Logout</button></div></div>
@@ -168,8 +168,14 @@ let currentUser=null,profile=null,editingId=null,members=[],scheduleData=[],view
 
 const $=id=>document.getElementById(id);
 const LAST_MEMBER_KEY='greenfield_last_member_id_v1';
+const LAST_MEMBER_NAME_KEY='greenfield_last_member_name_v1';
 function getLastMemberId(){try{return localStorage.getItem(LAST_MEMBER_KEY)||''}catch(e){return ''}}
-function rememberMemberId(id){try{if(id)localStorage.setItem(LAST_MEMBER_KEY,String(id))}catch(e){console.warn('Hindi available ang local name memory:',e)}}
+function getLastMemberName(){try{return localStorage.getItem(LAST_MEMBER_NAME_KEY)||''}catch(e){return ''}}
+function rememberMemberId(id,name){
+ try{
+  if(id){localStorage.setItem(LAST_MEMBER_KEY,String(id));if(name)localStorage.setItem(LAST_MEMBER_NAME_KEY,String(name))}
+ }catch(e){console.warn('Hindi available ang local name memory:',e)}
+}
 
 // Critical actions are handled in the capture phase so stale or failed
 // later initialization cannot swallow the Logout and Submit clicks.
@@ -246,18 +252,20 @@ async function loadMembers(){
   if(!members.length)throw new Error('Walang active member na naibalik ng database.');
   const opts='<option value="">Pumili ng pangalan</option>'+members.map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.full_name)+'</option>').join('');
   ['signupMember','scheduleMember','portalMember','pinMemberSelect'].forEach(id=>{const el=$(id);if(el)el.innerHTML=opts});
-  const remembered=getLastMemberId();
-  if(remembered&&members.some(m=>String(m.id)===remembered))$('portalMember').value=remembered;
+  const remembered=getLastMemberId(),rememberedName=getLastMemberName();
+  const last=members.find(m=>remembered&&String(m.id)===remembered)||members.find(m=>rememberedName&&String(m.full_name||'').toLocaleLowerCase()===rememberedName.toLocaleLowerCase());
+  if(last){$('portalMember').value=last.id;rememberMemberId(last.id,last.full_name)}
   if($('portalMemberSearch')&&$('portalMember')&&typeof filterPortalMembers==='function')filterPortalMembers();
   clearMsg('portalMsg');clearMsg('authMsg');return members.length;
  }finally{if(timeoutId)clearTimeout(timeoutId)}
 }
 function filterPortalMembers(){
  const query=String($('portalMemberSearch')?.value||'').trim().toLocaleLowerCase();
- const selected=$('portalMember').value;
+ const selected=$('portalMember').value,remembered=getLastMemberId(),rememberedName=getLastMemberName();
  const matches=members.filter(m=>String(m.full_name||'').toLocaleLowerCase().includes(query));
  $('portalMember').innerHTML='<option value="">Pumili ng pangalan</option>'+matches.map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.full_name)+'</option>').join('');
- if(matches.some(m=>m.id===selected))$('portalMember').value=selected;
+ const preferred=matches.find(m=>String(m.id)===selected)||matches.find(m=>remembered&&String(m.id)===remembered)||matches.find(m=>rememberedName&&String(m.full_name||'').toLocaleLowerCase()===rememberedName.toLocaleLowerCase());
+ if(preferred){$('portalMember').value=preferred.id;rememberMemberId(preferred.id,preferred.full_name)}
 }
 function loadHourlyTimes(){const options=Array.from({length:16},(_,i)=>i+5).map(h=>{const start=String(h).padStart(2,'0')+':00';const label=(h%12||12)+':00 '+(h<12?'AM':'PM')+' – '+((h+1)%12||12)+':00 '+(h+1<12?'AM':'PM');return '<option value="'+start+'">'+label+'</option>'}).join('');$('scheduleTime').innerHTML=options;renderSubmitTimeChoices();renderSubmitLocationChoices()}
 const CART_LOCATIONS=['CALIWAG','EPITOME / 711','SANDOVAL / 711','OLD KH','PASIG MARKET'];
@@ -313,7 +321,7 @@ async function loginWithPasskey(){
  if(!isInstalledApp())return msg("portalMsg","Available lang ang fingerprint login sa naka-install na Greenfield app. Gamitin ang PIN sa browser o i-install ang app.",true);
  clearMsg("portalMsg");
  const memberId=$("portalMember").value;
- if(memberId)rememberMemberId(memberId);
+ if(memberId)rememberMemberId(memberId,$('portalMember').selectedOptions?.[0]?.textContent);
  if(!memberId)return msg("portalMsg","Piliin muna ang iyong pangalan.",true);
  const btn=$("portalPasskeyBtn");btn.disabled=true;btn.textContent="I-scan ang fingerprint...";
  try{
@@ -342,7 +350,7 @@ async function enableMemberPasskey(){
  finally{btn.disabled=false}
 }
 
-async function portalLogin(){clearMsg('portalMsg');const member_id=$('portalMember').value,pin=$('portalPin').value.trim();if(member_id)rememberMemberId(member_id);if(!member_id)return msg('portalMsg','Piliin muna ang iyong pangalan.',true);if(!/^[0-9]{6,10}$/.test(pin))return msg('portalMsg','Ilagay ang personal PIN na 6 hanggang 10 digit.',true);const b=$('portalLoginBtn');b.disabled=true;b.textContent='Nagla-login...';try{const result=await portalCall({action:'login',member_id,pin});await showMemberApp(result,member_id)}catch(e){msg('portalMsg',e.message,true)}finally{b.disabled=false;b.textContent='Login'}}
+async function portalLogin(){clearMsg('portalMsg');const member_id=$('portalMember').value,pin=$('portalPin').value.trim();if(member_id)rememberMemberId(member_id,$('portalMember').selectedOptions?.[0]?.textContent);if(!member_id)return msg('portalMsg','Piliin muna ang iyong pangalan.',true);if(!/^[0-9]{6,10}$/.test(pin))return msg('portalMsg','Ilagay ang personal PIN na 6 hanggang 10 digit.',true);const b=$('portalLoginBtn');b.disabled=true;b.textContent='Nagla-login...';try{const result=await portalCall({action:'login',member_id,pin});await showMemberApp(result,member_id)}catch(e){msg('portalMsg',e.message,true)}finally{b.disabled=false;b.textContent='Login'}}
 
 window.portalLogin=portalLogin;window.loginWithPasskey=loginWithPasskey;
 
@@ -538,7 +546,7 @@ $('loginBtn').onclick=login;$('adminPasskeyBtn').onclick=loginAdminWithPasskey;$
  // Reload to discard every in-memory session and return to the access screen.
  window.location.replace(window.location.pathname+'?loggedout='+Date.now());
 };
-$('logoutBtn').onclick=window.gcLogout;$('portalMember').addEventListener('change',()=>{rememberMemberId($('portalMember').value);updateMemberFingerprintAvailability()});$('portalMemberSearch').addEventListener('input',()=>{filterPortalMembers();updateMemberFingerprintAvailability()});// Member login is handled by the early capture listener above.$('enablePasskeyBtn').onclick=enableMemberPasskey;$('generateAllMemberPins').onclick=generateAllMemberPins;$('copyAllMemberPins').onclick=()=>navigator.clipboard.writeText($('allMemberPinsOutput').value).then(()=>msg('pinManagementMsg','Nakopya ang PIN list.'));$('createAdminBtn').onclick=createAdmin;$('saveMemberPin').onclick=saveMemberPin;$('generateMemberPin').onclick=generateMemberPin;$('refreshPinMembers').onclick=loadPinMembers;$('refreshAdminsBtn').onclick=loadAdmins;
+$('logoutBtn').onclick=window.gcLogout;$('portalMember').addEventListener('change',()=>{rememberMemberId($('portalMember').value,$('portalMember').selectedOptions?.[0]?.textContent);updateMemberFingerprintAvailability()});$('portalMemberSearch').addEventListener('input',()=>{filterPortalMembers();updateMemberFingerprintAvailability()});// Member login is handled by the early capture listener above.$('enablePasskeyBtn').onclick=enableMemberPasskey;$('generateAllMemberPins').onclick=generateAllMemberPins;$('copyAllMemberPins').onclick=()=>navigator.clipboard.writeText($('allMemberPinsOutput').value).then(()=>msg('pinManagementMsg','Nakopya ang PIN list.'));$('createAdminBtn').onclick=createAdmin;$('saveMemberPin').onclick=saveMemberPin;$('generateMemberPin').onclick=generateMemberPin;$('refreshPinMembers').onclick=loadPinMembers;$('refreshAdminsBtn').onclick=loadAdmins;
 (async()=>{try{loadHourlyTimes();setupCalendarSwipe();await updateMemberFingerprintAvailability();window.matchMedia('(display-mode: standalone)').addEventListener?.('change',updateMemberFingerprintAvailability);await loadMembers();await ensureDb();const {data}=await db.auth.getSession();if(data.session)await showApp(data.session.user)}catch(e){
  const detail='Hindi ma-load ang member list: '+(e&&e.message?e.message:String(e));
  msg('authMsg',detail,true);msg('portalMsg',detail,true);
@@ -573,7 +581,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=29',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=30',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script>
