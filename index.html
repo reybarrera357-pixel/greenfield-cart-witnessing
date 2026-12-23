@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Greenfield Cart Witnessing</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
 <style>
 :root{--green:#176b45;--light:#eef7f1;--ink:#193326;--muted:#607267;--line:#d8e5dc}*{box-sizing:border-box}body{margin:0;background:#f5f8f6;color:var(--ink);font:16px Arial,sans-serif}.wrap{max-width:1050px;margin:28px auto;padding:0 16px}.brand{background:var(--green);color:white;padding:24px;border-radius:16px}.brand h1{margin:0 0 6px;font-size:26px}.brand p{margin:0;opacity:.9}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:18px;box-shadow:0 3px 14px #163d2410}h2{font-size:20px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:700;color:#405b4b}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd9cf;border-radius:8px;font:inherit;background:white;color:var(--ink)}textarea{min-height:70px}button{border:0;border-radius:8px;padding:11px 16px;background:var(--green);color:white;font-weight:700;cursor:pointer}button.secondary{background:#e7f1ea;color:var(--green)}button.danger{background:#a83232}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}.access-link{display:inline-block;text-decoration:none;border:0;border-radius:8px;padding:11px 16px;background:var(--green);color:white;font-weight:700;cursor:pointer;font-size:14px}.access-link.secondary{background:#e7f1ea;color:var(--green)}#adminLoginBox:target,#memberAccessBox:target{display:block!important}body:has(#adminLoginBox:target) #accessChoice,body:has(#memberAccessBox:target) #accessChoice{display:none!important}body:has(#accessChoice:target) #adminLoginBox,body:has(#accessChoice:target) #memberAccessBox{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.status{padding:8px 11px;background:var(--light);border-radius:8px;color:var(--green);font-size:13px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:14px}th{background:#f1f7f3;color:#345440}.empty{text-align:center;padding:25px;color:var(--muted)}.notice{padding:10px 12px;border-radius:8px;background:#fff7df;color:#725a13;margin-top:12px;font-size:14px}.error{background:#fff0ef;color:#942d25}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.calendar-day,.calendar-head{min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:14px}.calendar-head{min-height:28px;color:var(--muted);font-size:12px;font-weight:700}.calendar-day{background:#f3f6f4;border:1px solid #e1e9e3;color:var(--ink);width:100%;padding:0;font:inherit;cursor:pointer}.calendar-day.selected{outline:2px solid var(--green);outline-offset:1px;background:#dcefe2}.calendar-day:hover{border-color:var(--green)}.calendar-day.has-schedule{background:#dceaff;border:1px solid #8bb8f0;color:#174b83;font-weight:700}.calendar-day.past-date{background:#edf0ee;border:1px solid #d7ded9;color:#78857d}.calendar-day.completed-date{background:#b8e4c8;border:1px solid #70bd8b;color:#12452b;font-weight:700}.calendar-day.today{outline:2px solid var(--green);outline-offset:1px}.calendar-day.blank{background:transparent;border-color:transparent}.calendar-head.sunday-header{background:#fbe3e3;color:#a94444;border-radius:6px}.calendar-day.sunday-date{background:#fbe3e3;border-color:#f1caca;color:#a94444}.calendar-head.saturday-header{background:#e1efff;color:#315f91;border-radius:6px}.calendar-day.saturday-date{background:#e1efff;border-color:#c4dcf7;color:#315f91}.calendar-day.has-schedule{background:#39b85a;border:1px solid #269746;color:#fff;font-weight:700}.calendar-day.completed-date{background:#8fcca0;border:1px solid #70b985;color:#174b29;font-weight:700}.calendar-legend{display:inline-block;width:12px;height:12px;background:#b8e4c8;border-radius:3px;margin-right:5px}@media(max-width:650px){.calendar-grid{gap:4px}.calendar-day{min-height:34px;font-size:12px}}.small{font-size:12px}@media(max-width:650px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.brand h1{font-size:22px}.wrap{margin:14px auto}}
 
@@ -64,7 +64,7 @@ const SUPABASE_URL='https://wgorzpwocgdukcfeyipu.supabase.co';
 const PORTAL_FUNCTION=SUPABASE_URL+'/functions/v1/greenfield-member-portal';
 let memberSessionToken=null;
 const SUPABASE_KEY='sb_publishable_6TlwE-cfmOHasWmPOQSkwA_0XwqGrKI';
-const db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null; function ensureDb(){if(db)return Promise.resolve(db);return new Promise((resolve,reject)=>{const started=Date.now();const check=()=>{if(window.supabase?.createClient){db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);resolve(db)}else if(Date.now()-started>10000)reject(new Error('Hindi ma-load ang admin database library. Subukan muli.'));else setTimeout(check,100)};check()})}
 let currentUser=null,profile=null,editingId=null,members=[],scheduleData=[],viewLocation='CALIWAG',calendarDate=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0');
 const $=id=>document.getElementById(id);
 
@@ -87,19 +87,20 @@ document.addEventListener('click',function(event){
 function msg(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error')}
 function clearMsg(id){$(id).classList.add('hidden')}
 async function loadMembers(){
- if(!db)throw new Error('Hindi ma-load ang Supabase database library. I-refresh ang page at tiyaking may internet connection.');
  const controller=new AbortController();let timeoutId;
  try{
-  const request=db.from('congregation_members').select('id,full_name').eq('is_active',true).order('full_name').abortSignal(controller.signal);
-  const result=await Promise.race([request,new Promise((_,reject)=>{timeoutId=setTimeout(()=>{controller.abort();reject(new Error('Matagal sumagot ang database (12 segundo). Pindutin ang Subukang muli o i-refresh ang page.'))},12000)})]);
-  if(result.error)throw result.error;
-  members=result.data||[];
-  if(!members.length)throw new Error('Walang active member na naibalik ng database. Pakisuri ang member list sa Supabase.');
-  const opts='<option value="">Pumili ng pangalan</option>'+members.map(m=>`<option value="${m.id}">${escapeHtml(m.full_name)}</option>`).join('');
+  const url=SUPABASE_URL+'/rest/v1/congregation_members?select=id,full_name&is_active=eq.true&order=full_name';
+  const response=await Promise.race([
+   fetch(url,{method:'GET',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,Accept:'application/json'},signal:controller.signal}),
+   new Promise((_,reject)=>{timeoutId=setTimeout(()=>{controller.abort();reject(new Error('Hindi sumagot ang Supabase member list sa loob ng 12 segundo.'))},12000)})
+  ]);
+  if(!response.ok){const detail=await response.text().catch(()=> '');throw new Error('Supabase HTTP '+response.status+(detail?' — '+detail.slice(0,180):''))}
+  const data=await response.json();members=Array.isArray(data)?data:[];
+  if(!members.length)throw new Error('Walang active member na naibalik ng database.');
+  const opts='<option value="">Pumili ng pangalan</option>'+members.map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.full_name)+'</option>').join('');
   $('signupMember').innerHTML=opts;$('scheduleMember').innerHTML=opts;$('portalMember').innerHTML=opts;
   if($('portalMemberSearch'))filterPortalMembers();
-  clearMsg('portalMsg');clearMsg('authMsg');
-  return members.length;
+  clearMsg('portalMsg');clearMsg('authMsg');return members.length;
  }finally{if(timeoutId)clearTimeout(timeoutId)}
 }
 function filterPortalMembers(){
@@ -224,7 +225,7 @@ async function saveMemberPin(){
 }
 window.revokeAdmin=async id=>{if(!confirm('Sigurado ka bang aalisin ang admin access ng account na ito?'))return;try{const r=await portalCall({action:'admin_revoke_user',user_id:id},true);msg('adminManagementMsg',r.message);await loadAdmins()}catch(e){msg('adminManagementMsg',e.message,true)}};
 async function createAdmin(){clearMsg('adminManagementMsg');const full_name=$('newAdminName').value.trim(),username=$('newAdminUsername').value.trim(),password=$('newAdminPassword').value;if(!full_name||!username||password.length<10)return msg('adminManagementMsg','Kumpletuhin ang pangalan, username, at password na hindi bababa sa 10 characters.',true);const b=$('createAdminBtn');b.disabled=true;b.textContent='Ginagawa...';try{const r=await portalCall({action:'admin_create_user',full_name,username,password},true);msg('adminManagementMsg',r.message+' Ibigay nang pribado sa admin ang kanyang login details.');$('newAdminName').value='';$('newAdminUsername').value='';$('newAdminPassword').value='';await loadAdmins()}catch(e){msg('adminManagementMsg',e.message,true)}finally{b.disabled=false;b.textContent='Authorize new admin'}}
-async function login(){clearMsg('authMsg');const loginId=$('loginEmail').value.trim(),password=$('loginPassword').value;if(!loginId||!password)return msg('authMsg','Ilagay ang username at password.',true);const email=loginId.includes('@')?loginId:loginId+'@gmail.com';const {data,error}=await db.auth.signInWithPassword({email,password});if(error)return msg('authMsg','Hindi makapag-login. Suriin ang username at password. Kung tama ang mga ito, maaaring kailangan munang kumpirmahin o i-reset ang account.',true);await showApp(data.user)}
+async function login(){clearMsg('authMsg');try{await ensureDb()}catch(e){return msg('authMsg',e.message,true)}const loginId=$('loginEmail').value.trim(),password=$('loginPassword').value;if(!loginId||!password)return msg('authMsg','Ilagay ang username at password.',true);const email=loginId.includes('@')?loginId:loginId+'@gmail.com';const {data,error}=await db.auth.signInWithPassword({email,password});if(error)return msg('authMsg','Hindi makapag-login. Suriin ang username at password. Kung tama ang mga ito, maaaring kailangan munang kumpirmahin o i-reset ang account.',true);await showApp(data.user)}
 async function refreshAdminPasskeyStatus(){
  const btn=$('adminPasskeySetupBtn');
  if(!btn||profile?.role!=='admin')return;
