@@ -247,14 +247,16 @@ async function showMemberApp(result,memberId,passkeyAuthenticated=false){
  $("welcome").textContent="Naka-login bilang "+profile.full_name;$("roleBadge").textContent="MEMBER";
  ["activeMembersPanel","memberField","actionsHead"].forEach(id=>$(id)?.classList.add("hidden"));
  if($("scheduleMember"))$("scheduleMember").value=memberId;
- $("enablePasskeyBtn")?.classList.toggle("hidden",passkeyAuthenticated);$("passkeyStatus")?.classList.toggle("hidden",!passkeyAuthenticated);
+ $("enablePasskeyBtn")?.classList.toggle("hidden",passkeyAuthenticated);$("passkeyStatus")?.classList.toggle("hidden",!passkeyAuthenticated);if(!isInstalledApp())$("enablePasskeyBtn")?.classList.add("hidden");
  try{await loadSchedules();}catch(e){msg("portalMsg","Matagumpay ang login, pero hindi na-load ang schedule: "+(e.message||String(e)),true);}
 }
 function isInstalledApp(){return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}
 async function updateMemberFingerprintAvailability(){
- const installed=isInstalledApp();
+ const installed=isInstalledApp(),memberId=$("portalMember")?.value;
  const btn=$("portalPasskeyBtn");
- if(btn){btn.classList.toggle("hidden",!installed);btn.title=installed?"Fingerprint login sa installed app":"I-install ang app para magamit ang fingerprint login";}
+ let activated=false;
+ if(installed&&memberId){try{const status=await portalCall({action:"passkey_status",member_id:memberId});activated=!!status.enabled}catch(e){activated=false}}
+ if(btn){btn.classList.toggle("hidden",!installed||!activated);btn.title="Fingerprint login sa installed app kapag activated na";}
  const enable=$("enablePasskeyBtn");
  if(enable&&!installed)enable.classList.add("hidden");
 }
@@ -478,7 +480,7 @@ $('calendarGrid').addEventListener('click',e=>{const day=e.target.closest('[data
 $('chooseMemberBtn').onclick=()=>{$('accessChoice').classList.add('hidden');$('adminLoginBox').classList.add('hidden');$('memberAccessBox').classList.remove('hidden')};
 $('backFromAdmin').onclick=()=>{$('adminLoginBox').classList.add('hidden');$('accessChoice').classList.remove('hidden');clearMsg('authMsg')};
 $('backFromMember').onclick=()=>{$('memberAccessBox').classList.add('hidden');$('accessChoice').classList.remove('hidden');clearMsg('portalMsg')};
-$('loginBtn').onclick=login;$('adminPasskeyBtn').onclick=loginAdminWithPasskey;$('adminPinLoginBtn').onclick=loginAdminWithPin;$('saveAdminPinBtn').onclick=saveAdminPin;$('adminPasskeySetupBtn').onclick=enableAdminPasskey;$('signupBtn').onclick=signup;$('showSignup').onclick=()=> $('signupBox').classList.remove('hidden');$('hideSignup').onclick=()=> $('signupBox').classList.add('hidden');$('saveSchedule').onclick=saveSchedule;$('cancelEdit').onclick=resetForm;$('refreshBtn').onclick=loadSchedules;$('logoutBtn').onclick=async()=>{memberSessionToken=null;await db.auth.signOut();location.reload()};$('portalMemberSearch').addEventListener('input',filterPortalMembers);// Member login is handled by the early capture listener above.$('enablePasskeyBtn').onclick=enableMemberPasskey;$('generateAllMemberPins').onclick=generateAllMemberPins;$('copyAllMemberPins').onclick=()=>navigator.clipboard.writeText($('allMemberPinsOutput').value).then(()=>msg('pinManagementMsg','Nakopya ang PIN list.'));$('createAdminBtn').onclick=createAdmin;$('saveMemberPin').onclick=saveMemberPin;$('generateMemberPin').onclick=generateMemberPin;$('refreshPinMembers').onclick=loadPinMembers;$('refreshAdminsBtn').onclick=loadAdmins;
+$('loginBtn').onclick=login;$('adminPasskeyBtn').onclick=loginAdminWithPasskey;$('adminPinLoginBtn').onclick=loginAdminWithPin;$('saveAdminPinBtn').onclick=saveAdminPin;$('adminPasskeySetupBtn').onclick=enableAdminPasskey;$('signupBtn').onclick=signup;$('showSignup').onclick=()=> $('signupBox').classList.remove('hidden');$('hideSignup').onclick=()=> $('signupBox').classList.add('hidden');$('saveSchedule').onclick=saveSchedule;$('cancelEdit').onclick=resetForm;$('refreshBtn').onclick=loadSchedules;$('logoutBtn').onclick=async()=>{memberSessionToken=null;await db.auth.signOut();location.reload()};$('portalMember').addEventListener('change',updateMemberFingerprintAvailability);$('portalMemberSearch').addEventListener('input',()=>{filterPortalMembers();updateMemberFingerprintAvailability()});// Member login is handled by the early capture listener above.$('enablePasskeyBtn').onclick=enableMemberPasskey;$('generateAllMemberPins').onclick=generateAllMemberPins;$('copyAllMemberPins').onclick=()=>navigator.clipboard.writeText($('allMemberPinsOutput').value).then(()=>msg('pinManagementMsg','Nakopya ang PIN list.'));$('createAdminBtn').onclick=createAdmin;$('saveMemberPin').onclick=saveMemberPin;$('generateMemberPin').onclick=generateMemberPin;$('refreshPinMembers').onclick=loadPinMembers;$('refreshAdminsBtn').onclick=loadAdmins;
 (async()=>{try{loadHourlyTimes();setupCalendarSwipe();await updateMemberFingerprintAvailability();window.matchMedia('(display-mode: standalone)').addEventListener?.('change',updateMemberFingerprintAvailability);await loadMembers();await ensureDb();const {data}=await db.auth.getSession();if(data.session)await showApp(data.session.user)}catch(e){
  const detail='Hindi ma-load ang member list: '+(e&&e.message?e.message:String(e));
  msg('authMsg',detail,true);msg('portalMsg',detail,true);
