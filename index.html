@@ -128,6 +128,25 @@ footer.muted:after{bottom:-70px;background:linear-gradient(110deg,#087c39,#004e2
 </section>
 </section><footer class="muted" style="text-align:center;padding:20px">Greenfield Cart Witnessing</footer></main>
 <script>
+(function(){
+ const URL='https://wgorzpwocgdukcfeyipu.supabase.co/rest/v1/congregation_members?select=id,full_name&is_active=eq.true&order=full_name';
+ const KEY='sb_publishable_6TlwE-cfmOHasWmPOQSkwA_0XwqGrKI';
+ function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function fill(rows){
+  const html='<option value="">Pumili ng pangalan</option>'+rows.map(m=>'<option value="'+safe(m.id)+'">'+safe(m.full_name)+'</option>').join('');
+  ['signupMember','scheduleMember','portalMember','pinMemberSelect'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=html});
+  const search=document.getElementById('portalMemberSearch'),select=document.getElementById('portalMember');
+  if(search&&select){const apply=()=>{const q=search.value.trim().toLocaleLowerCase(),old=select.value;const matches=rows.filter(m=>String(m.full_name||'').toLocaleLowerCase().includes(q));select.innerHTML='<option value="">Pumili ng pangalan</option>'+matches.map(m=>'<option value="'+safe(m.id)+'">'+safe(m.full_name)+'</option>').join('');if(matches.some(m=>String(m.id)===old))select.value=old;};search.oninput=apply;apply();}
+ }
+ async function start(){
+  if(!document.getElementById('portalMember'))return;
+  try{const r=await fetch(URL,{headers:{apikey:KEY,Accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const rows=await r.json();if(!Array.isArray(rows)||!rows.length)throw new Error('Walang active member records');fill(rows);console.info('Independent member list loaded:',rows.length);}
+  catch(e){console.error('Independent member list failed:',e);const el=document.getElementById('portalMember');if(el)el.innerHTML='<option value="">Hindi ma-load ang listahan. I-refresh ang app.</option>';const msg=document.getElementById('portalMsg');if(msg){msg.textContent='Hindi ma-load ang listahan ng pangalan: '+e.message;msg.classList.remove('hidden');msg.classList.add('error');}}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+<script>
 const SUPABASE_URL='https://wgorzpwocgdukcfeyipu.supabase.co';
 const PORTAL_FUNCTION=SUPABASE_URL+'/functions/v1/greenfield-member-portal';
 let memberSessionToken=null;
@@ -441,7 +460,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=12',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=13',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script></body></html>
