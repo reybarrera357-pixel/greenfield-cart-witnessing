@@ -39,6 +39,23 @@ const SUPABASE_KEY='sb_publishable_6TlwE-cfmOHasWmPOQSkwA_0XwqGrKI';
 const db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let currentUser=null,profile=null,editingId=null,members=[],scheduleData=[],calendarDate=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0');
 const $=id=>document.getElementById(id);
+
+document.addEventListener('click',function(event){
+ const id=event.target&&event.target.id;
+ if(id==='chooseAdminBtn'){
+  $('accessChoice').classList.add('hidden');$('memberAccessBox').classList.add('hidden');$('adminLoginBox').classList.remove('hidden');
+ }
+ if(id==='chooseMemberBtn'){
+  $('accessChoice').classList.add('hidden');$('adminLoginBox').classList.add('hidden');$('memberAccessBox').classList.remove('hidden');
+ }
+ if(id==='backFromAdmin'){
+  $('adminLoginBox').classList.add('hidden');$('accessChoice').classList.remove('hidden');clearMsg('authMsg');
+ }
+ if(id==='backFromMember'){
+  $('memberAccessBox').classList.add('hidden');$('accessChoice').classList.remove('hidden');clearMsg('portalMsg');
+ }
+});
+
 function msg(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error')}
 function clearMsg(id){$(id).classList.add('hidden')}
 async function loadMembers(){const {data,error}=await db.from('congregation_members').select('id,full_name').eq('is_active',true).order('full_name');if(error)throw error;members=data||[];const opts='<option value="">Pumili ng pangalan</option>'+members.map(m=>`<option value="${m.id}">${escapeHtml(m.full_name)}</option>`).join('');$('signupMember').innerHTML=opts;$('scheduleMember').innerHTML=opts;$('portalMember').innerHTML=opts}
