@@ -1,26 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
 <title id="title">Greenfield Cart Witnessing</title>
-<desc id="desc">Two people standing beside a literature display cart with publications.</desc>
-<circle cx="256" cy="256" r="244" fill="#176b45"/>
-<circle cx="256" cy="256" r="224" fill="none" stroke="#ffffff" stroke-width="10"/>
+<desc id="desc">An open Bible above a small literature cart.</desc>
+<circle cx="256" cy="256" r="244" fill="#176b45" stroke="#ffffff" stroke-width="12"/>
+<circle cx="256" cy="256" r="222" fill="none" stroke="#ffffff" stroke-width="5"/>
 <g stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="164" cy="145" r="30" fill="#ffffff"/>
-  <path d="M119 247c4-48 18-72 45-72s42 24 46 72" fill="#ffffff"/>
-  <path d="M144 247l-15 70M184 247l15 70" fill="none"/>
-  <circle cx="348" cy="145" r="30" fill="#ffffff"/>
-  <path d="M303 247c4-48 18-72 45-72s42 24 46 72" fill="#ffffff"/>
-  <path d="M328 247l-15 70M368 247l15 70" fill="none"/>
+<path d="M88 151q67-25 139 13v128q-72-38-139-13z" fill="#ffffff"/>
+<path d="M366 151q-67-25-139 13v128q72-38 139-13z" fill="#ffffff"/>
+<path d="M227 164v128M106 176q49-10 99 13M278 189q39-23 76-13" fill="none" stroke="#176b45" stroke-width="7"/>
+<path d="M128 206h53M128 229h53M306 206h39M306 229h39" fill="none" stroke="#176b45" stroke-width="6"/>
 </g>
-<g stroke="#176b45" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M210 210h98l-14 125h-72z" fill="#ffffff"/>
-  <rect x="218" y="221" width="82" height="26" rx="3" fill="#d8eadf"/>
-  <rect x="216" y="254" width="84" height="27" rx="3" fill="#ffffff"/>
-  <rect x="213" y="288" width="88" height="27" rx="3" fill="#d8eadf"/>
-  <path d="M198 335h126l-10 26H210z" fill="#ffffff"/>
-  <path d="M211 361l-14 30M310 361l14 30" fill="none"/>
-  <circle cx="195" cy="400" r="15" fill="#ffffff"/>
-  <circle cx="327" cy="400" r="15" fill="#ffffff"/>
-  <path d="M195 400h132" fill="none"/>
+<g stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<path d="M164 325h218l-22 91H190z" fill="#ffffff"/>
+<path d="M181 344h179l-12 54H197z" fill="#dcefe3" stroke="#176b45" stroke-width="6"/>
+<path d="M164 325l-17-34h-28" fill="none"/>
+<path d="M205 416l-10 24m143-24 10 24" fill="none"/>
+<circle cx="193" cy="448" r="14" fill="#ffffff"/>
+<circle cx="341" cy="448" r="14" fill="#ffffff"/>
 </g>
-<path d="M122 438h268" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
 </svg>
