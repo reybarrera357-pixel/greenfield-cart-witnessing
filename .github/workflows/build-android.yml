@@ -2,6 +2,12 @@ name: Build Greenfield Cart Witnessing Android APK
 
 "on":
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "I-publish lang kapag kumpleto na ang security verification."
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -75,7 +81,8 @@ jobs:
           cd android
           yes "" | timeout 15m npx --yes @bubblewrap/cli@latest init \
             --manifest=https://reybarrera357-pixel.github.io/greenfield-cart-witnessing/manifest.webmanifest \
-            --directory=. || test -s twa-manifest.json
+            --directory=.
+          test -s twa-manifest.json
 
       - name: Build signed APK
         working-directory: android
@@ -85,21 +92,45 @@ jobs:
             --skipPwaValidation \
             --manifest=twa-manifest.json \
             --signingKeyPath=android.keystore \
-            --signingKeyAlias=android || test -s app-release-signed.apk
+            --signingKeyAlias=android
           test -s app-release-signed.apk
 
-      - name: Upload APK for direct testing
+      - name: Verify APK signature and requested permissions
+        working-directory: android
+        shell: bash
+        run: |
+          set -euo pipefail
+          APKSIGNER="$ANDROID_HOME/build-tools/36.1.0/apksigner"
+          AAPT="$ANDROID_HOME/build-tools/36.1.0/aapt"
+          test -x "$APKSIGNER"
+          test -x "$AAPT"
+          "$APKSIGNER" verify --verbose --print-certs app-release-signed.apk
+          keytool -list -keystore android.keystore -alias android -storepass "$BUBBLEWRAP_KEYSTORE_PASSWORD" -v | grep "SHA256:"
+          "$AAPT" dump permissions app-release-signed.apk | tee apk-permissions.txt
+          if grep -E "android.permission.(CAMERA|RECORD_AUDIO|READ_CONTACTS|WRITE_CONTACTS|READ_SMS|SEND_SMS|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|READ_CALL_LOG|WRITE_CALL_LOG|READ_PHONE_STATE)" apk-permissions.txt; then
+            echo "::error::May hindi inaasahang sensitibong Android permission ang APK."
+            exit 1
+          fi
+          sha256sum app-release-signed.apk > app-release-signed.apk.sha256
+
+      - name: Upload APK and verification report for review
         uses: actions/upload-artifact@v4
         with:
-          name: greenfield-cart-witnessing-apk
-          path: android/app-release-signed.apk
+          name: greenfield-cart-witnessing-apk-review
+          path: |
+            android/app-release-signed.apk
+            android/app-release-signed.apk.sha256
+            android/apk-permissions.txt
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish APK release
+      - name: Publish APK release only after explicit approval
+        if: ${{ inputs.publish_release }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-v1.0.${{ github.run_number }}
           name: Greenfield Cart Witnessing Android App v1.0.${{ github.run_number }}
           make_latest: true
-          files: android/app-release-signed.apk
+          files: |
+            android/app-release-signed.apk
+            android/app-release-signed.apk.sha256
