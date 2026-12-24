@@ -30,6 +30,15 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Install the Android command-line tools and accept Google's SDK
+      # licenses before Bubblewrap tries to configure the Android project.
+      - name: Set up Android SDK and accept licenses
+        uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+          packages: platform-tools
+
       - name: Prepare Android signing key
         shell: bash
         run: |
@@ -48,9 +57,14 @@ jobs:
         run: |
           mkdir -p android
           cd android
-          yes "" | npx --yes @bubblewrap/cli@latest init \
+          npx --yes @bubblewrap/cli@latest init \
             --manifest=https://reybarrera357-pixel.github.io/greenfield-cart-witnessing/manifest.webmanifest \
-            --directory=.
+            --directory=. <<'EOF'
+
+
+
+
+EOF
 
       - name: Build signed APK
         working-directory: android
