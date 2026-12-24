@@ -75,7 +75,7 @@ jobs:
           cd android
           yes "" | timeout 15m npx --yes @bubblewrap/cli@latest init \
             --manifest=https://reybarrera357-pixel.github.io/greenfield-cart-witnessing/manifest.webmanifest \
-            --directory=.
+            --directory=. || test -s twa-manifest.json
 
       - name: Build signed APK
         working-directory: android
