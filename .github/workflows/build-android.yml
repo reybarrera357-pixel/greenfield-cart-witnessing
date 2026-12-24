@@ -46,7 +46,7 @@ jobs:
       - name: Configure Bubblewrap to use installed JDK and Android SDK
         shell: bash
         run: |
-          npx --yes @bubblewrap/cli@latest updateConfig \
+          printf 'n\\nn\\n' | npx --yes @bubblewrap/cli@latest updateConfig \
             --jdkPath="$JAVA_HOME" \
             --androidSdkPath="$ANDROID_HOME"
 
