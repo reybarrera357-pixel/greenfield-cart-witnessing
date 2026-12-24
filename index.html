@@ -124,7 +124,7 @@ footer.muted:after{bottom:-70px;background:linear-gradient(110deg,#087c39,#004e2
 </div>
 </div>
 </div>
-<div class="swipe-nav"><button type="button" class="secondary" id="showCalendarPage" onclick="window.gcReturnToCalendar(event)" hidden>I-click dito para bumalik sa Calendar</button></div>
+<div class="swipe-nav"><button type="button" class="secondary hidden" id="showCalendarPage" onclick="window.gcReturnToCalendar(event)">I-click dito para bumalik sa Calendar</button></div>
 </section>
 </section><footer class="muted" style="text-align:center;padding:20px">Greenfield Cart Witnessing</footer></main>
 <script>
@@ -490,7 +490,7 @@ function showCalendarSwipePage(page){
  schedulePage.style.display=calendar?'none':'block';
  const calendarButton=document.getElementById('showCalendarPage');
  const scheduleButton=document.getElementById('showSchedulePage');
- if(calendarButton){calendarButton.classList.toggle('secondary',!calendar);calendarButton.hidden=calendar;}
+ if(calendarButton){calendarButton.classList.toggle('secondary',!calendar);calendarButton.classList.toggle('hidden',calendar);}
  if(scheduleButton)scheduleButton.classList.toggle('secondary',calendar);
 }
 window.gcShowCalendarPage=function(page){
@@ -508,7 +508,7 @@ window.gcReturnToCalendar=function(event){
   calendarPage.classList.add('active');
   calendarPage.style.display='block';
   const calendarButton=document.getElementById('showCalendarPage');
-  if(calendarButton){calendarButton.classList.add('secondary');calendarButton.hidden=true;}
+  if(calendarButton){calendarButton.classList.add('secondary');calendarButton.classList.add('hidden');}
   window.scrollTo({top:Math.max(0,calendarPage.getBoundingClientRect().top+window.scrollY-12),behavior:'smooth'});
  }
  return false;
@@ -616,7 +616,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=43',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=44',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script>
