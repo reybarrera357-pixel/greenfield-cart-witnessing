@@ -436,6 +436,7 @@ async function enableAdminPasskey(){
 }
 async function loginAdminWithPin(){
  clearMsg('authMsg');
+ try{await ensureDb()}catch(e){return msg('authMsg',e.message||'Hindi maihanda ang authentication service.',true)}
  const pin=$('adminLoginPin').value.trim();
  if(!/^[0-9]{6,10}$/.test(pin))return msg('authMsg','Ilagay ang Admin PIN na 6 hanggang 10 digit.',true);
  const btn=$('adminPinLoginBtn');btn.disabled=true;btn.textContent='Nagla-login...';
@@ -458,7 +459,8 @@ async function saveAdminPin(){
 }
 async function loginAdminWithPasskey(){
  clearMsg('authMsg');
- const btn=$('adminPasskeyBtn');btn.disabled=true;btn.textContent='I-scan ang fingerprint...';
+ const btn=$('adminPasskeyBtn');
+ try{await ensureDb()}catch(e){return msg('authMsg',e.message||'Hindi maihanda ang authentication service.',true)}btn.disabled=true;btn.textContent='I-scan ang fingerprint...';
  try{
   if(!window.PublicKeyCredential||!navigator.credentials)throw new Error('Hindi suportado ng browser ang fingerprint/passkey. Subukan ang Chrome sa Android.');
   const start=await portalCall({action:'admin_passkey_auth_options'});
@@ -611,7 +613,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=37',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=38',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script>
