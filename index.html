@@ -222,9 +222,11 @@ document.addEventListener('keydown',function(event){
 },true);
 
 document.addEventListener('click',function(event){
- const target=event.target instanceof Element?event.target:null;
- const control=target?.closest('#chooseAdminBtn,#chooseMemberBtn,#backFromAdmin,#backFromMember,#adminPasskeyBtn,#adminPinLoginBtn');
+ const target=event.target;
+ const control=target&&typeof target.closest==='function'?target.closest('#chooseAdminBtn,#chooseMemberBtn,#backFromAdmin,#backFromMember,#adminPasskeyBtn,#adminPinLoginBtn'):null;
  if(!control)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
  const id=control.id;
  if(id==='chooseAdminBtn'){
   event.preventDefault();$('accessChoice').classList.add('hidden');$('memberAccessBox').classList.add('hidden');$('adminLoginBox').classList.remove('hidden');return;
@@ -611,7 +613,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=35',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=36',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script>
