@@ -87,6 +87,9 @@ footer.muted:after{bottom:-70px;background:linear-gradient(110deg,#087c39,#004e2
  .schedule-entry{font-size:12px;padding:9px 4px}
  .slot-status{font-size:10px;padding:4px 5px;white-space:normal}
 }
+/* Keep the return control invisible whenever Calendar is the active page. */
+#calendarPage.active ~ #schedulePage .swipe-nav{display:none!important}
+#schedulePage:not(.active) .swipe-nav{display:none!important}
 </style>
 </head>
 <body><main class="wrap">
@@ -616,7 +619,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=45',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=46',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script>
