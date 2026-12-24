@@ -122,9 +122,9 @@ footer.muted:after{bottom:-70px;background:linear-gradient(110deg,#087c39,#004e2
 <div id="viewLocationChoices" class="location-choice-grid" style="margin-top:14px"></div><div id="viewLocationSchedules" style="margin-top:12px"><div class="empty">Pumili ng petsa sa calendar.</div></div><div class="hidden"><table><thead><tr><th>Location</th><th>Member</th><th>Time</th><th>Notes</th><th id="actionsHead" class="hidden">Actions</th></tr></thead><tbody id="scheduleRows"></tbody></table></div>
 
 </div>
-</div>
-</div>
 <div class="swipe-nav"><button type="button" class="secondary hidden" id="showCalendarPage" onclick="window.gcReturnToCalendar(event)">I-click dito para bumalik sa Calendar</button></div>
+</div>
+</div>
 </section>
 </section><footer class="muted" style="text-align:center;padding:20px">Greenfield Cart Witnessing</footer></main>
 <script>
@@ -616,7 +616,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=44',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=45',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script>
