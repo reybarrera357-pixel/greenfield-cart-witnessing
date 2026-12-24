@@ -295,7 +295,23 @@ function renderAdminMemberPicker(){
  $('openMemberPicker').textContent=adminSelectedMemberIds.size?'Palitan ang napiling members ('+adminSelectedMemberIds.size+')':'Pumili ng pangalan';
  Array.from(select.options).forEach(o=>o.selected=adminSelectedMemberIds.has(String(o.value)));
 }
-function openAdminMemberPicker(){renderAdminMemberPicker();$('memberPickerModal').classList.remove('hidden');document.body.style.overflow='hidden'}
+async function openAdminMemberPicker(){
+ $('memberPickerModal').classList.remove('hidden');document.body.style.overflow='hidden';
+ if(!Array.isArray(members)||members.length===0){
+  $('memberPickerList').innerHTML='<div class="empty">Kinukuha ang listahan ng members...</div>';
+  $('openMemberPicker').disabled=true;
+  try{await loadMembers();if(!members.length)throw new Error('Walang active member na nakuha.');}
+  catch(e){$('memberPickerList').innerHTML='<div class="empty" style="padding:22px;color:#a12b2b">Hindi ma-load ang mga pangalan. '+escapeHtml(e.message||String(e))+'<br><button type="button" class="secondary" id="retryMemberPicker" style="margin-top:12px">Subukang muli</button></div>';}
+  finally{$('openMemberPicker').disabled=false;}
+ }
+ renderAdminMemberPicker();
+}
+$('memberPickerList')?.addEventListener('click',async e=>{
+ const retry=e.target.closest('#retryMemberPicker');if(!retry)return;
+ retry.disabled=true;retry.textContent='Naglo-load...';
+ try{await loadMembers();renderAdminMemberPicker();}
+ catch(err){$('memberPickerList').innerHTML='<div class="empty" style="padding:22px;color:#a12b2b">Hindi pa rin ma-load: '+escapeHtml(err.message||String(err))+'</div>';}
+});
 function closeAdminMemberPicker(){ $('memberPickerModal').classList.add('hidden');document.body.style.overflow=''}
 $('openMemberPicker')?.addEventListener('click',openAdminMemberPicker);
 $('closeMemberPicker')?.addEventListener('click',closeAdminMemberPicker);
