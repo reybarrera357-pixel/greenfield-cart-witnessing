@@ -46,9 +46,9 @@ jobs:
       - name: Configure Bubblewrap to use installed JDK and Android SDK
         shell: bash
         run: |
-          printf '%s\n' n "$JAVA_HOME" n "$ANDROID_HOME" | npx --yes @bubblewrap/cli@latest updateConfig \
-            --jdkPath="$JAVA_HOME" \
-            --androidSdkPath="$ANDROID_HOME"
+          mkdir -p "$HOME/.bubblewrap"
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "$ANDROID_HOME" > "$HOME/.bubblewrap/config.json"
+          npx --yes @bubblewrap/cli@latest doctor
 
       - name: Prepare Android signing key
         shell: bash
