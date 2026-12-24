@@ -33,7 +33,7 @@ jobs:
       # Install the Android command-line tools and accept Google's SDK
       # licenses before Bubblewrap tries to configure the Android project.
       - name: Set up Android SDK and accept licenses
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           accept-android-sdk-licenses: true
           log-accepted-android-sdk-licenses: false
