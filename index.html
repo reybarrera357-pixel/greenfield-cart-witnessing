@@ -312,21 +312,19 @@ async function showMemberApp(result,memberId,passkeyAuthenticated=false){
  // Siguraduhing nakikita ang cart locations at oras sa member dashboard.
  loadHourlyTimes();
  renderSubmitLocationChoices();
- $("enablePasskeyBtn")?.classList.toggle("hidden",passkeyAuthenticated);$("passkeyStatus")?.classList.toggle("hidden",!passkeyAuthenticated);if(!isInstalledApp())$("enablePasskeyBtn")?.classList.add("hidden");
+ $("enablePasskeyBtn")?.classList.toggle("hidden",passkeyAuthenticated);$("passkeyStatus")?.classList.toggle("hidden",!passkeyAuthenticated);
  try{await loadSchedules();}catch(e){msg("portalMsg","Matagumpay ang login, pero hindi na-load ang schedule: "+(e.message||String(e)),true);}
 }
 function isInstalledApp(){return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}
 async function updateMemberFingerprintAvailability(){
- const installed=isInstalledApp(),memberId=$("portalMember")?.value;
+ const memberId=$("portalMember")?.value;
  const btn=$("portalPasskeyBtn");
  let activated=false;
- if(installed&&memberId){try{const status=await portalCall({action:"passkey_status",member_id:memberId});activated=!!status.enabled}catch(e){activated=false}}
- if(btn){btn.classList.toggle("hidden",!installed||!activated);btn.title="Fingerprint login sa installed app kapag activated na";}
- const enable=$("enablePasskeyBtn");
- if(enable&&!installed)enable.classList.add("hidden");
+ if(memberId){try{const status=await portalCall({action:"passkey_status",member_id:memberId});activated=!!status.enabled}catch(e){activated=false}}
+ if(btn){btn.classList.toggle("hidden",!activated);btn.title="Fingerprint/passkey login sa browser o installed app kapag activated na";}
 }
 async function loginWithPasskey(){
- if(!isInstalledApp())return msg("portalMsg","Available lang ang fingerprint login sa naka-install na Greenfield app. Gamitin ang PIN sa browser o i-install ang app.",true);
+ 
  clearMsg("portalMsg");
  const memberId=$("portalMember").value;
  if(memberId)rememberMemberId(memberId,$('portalMember').selectedOptions?.[0]?.textContent);
@@ -343,7 +341,7 @@ async function loginWithPasskey(){
  finally{btn.disabled=false;btn.innerHTML='<span aria-hidden="true">◎</span> Fingerprint Login'}
 }
 async function enableMemberPasskey(){
- if(!isInstalledApp())return alert("I-install at buksan muna ang Greenfield app para ma-activate ang fingerprint.");
+ 
  if(!memberSessionToken)return;
  const btn=$("enablePasskeyBtn");btn.disabled=true;btn.textContent="Inihahanda...";
  try{
