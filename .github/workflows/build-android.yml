@@ -81,11 +81,11 @@ jobs:
         working-directory: android
         shell: bash
         run: |
-          npx --yes @bubblewrap/cli@latest build \
+          yes "" | npx --yes @bubblewrap/cli@latest build \
             --skipPwaValidation \
-            --manifest=. \
+            --manifest=twa-manifest.json \
             --signingKeyPath=android.keystore \
-            --signingKeyAlias=android
+            --signingKeyAlias=android || test -s app-release-signed.apk
           test -s app-release-signed.apk
 
       - name: Upload APK for direct testing
