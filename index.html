@@ -265,6 +265,8 @@ async function loadMembers(){
   const last=members.find(m=>remembered&&String(m.id)===remembered)||members.find(m=>rememberedName&&String(m.full_name||'').toLocaleLowerCase()===rememberedName.toLocaleLowerCase());
   if(last){$('portalMember').value=last.id;rememberMemberId(last.id,last.full_name)}
   if($('portalMemberSearch')&&$('portalMember')&&typeof filterPortalMembers==='function')filterPortalMembers();
+  // Simulan agad ang fingerprint status check matapos maibalik ang huling piniling member.
+  updateMemberFingerprintAvailability();
   clearMsg('portalMsg');clearMsg('authMsg');return members.length;
  }finally{if(timeoutId)clearTimeout(timeoutId)}
 }
@@ -360,12 +362,38 @@ async function showMemberApp(result,memberId,passkeyAuthenticated=false){
  try{await loadSchedules();}catch(e){msg("portalMsg","Matagumpay ang login, pero hindi na-load ang schedule: "+(e.message||String(e)),true);}
 }
 function isInstalledApp(){return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}
+const MEMBER_PASSKEY_STATUS_CACHE_KEY="gc_member_passkey_status_v1";
+function readMemberPasskeyStatus(memberId){
+ try{
+  const raw=sessionStorage.getItem(MEMBER_PASSKEY_STATUS_CACHE_KEY+":"+memberId);
+  if(!raw)return null;
+  const item=JSON.parse(raw);
+  if(!item||typeof item.enabled!=="boolean"||Date.now()-Number(item.checkedAt)>10*60*1000)return null;
+  return item.enabled;
+ }catch(e){return null}
+}
+function saveMemberPasskeyStatus(memberId,enabled){
+ try{sessionStorage.setItem(MEMBER_PASSKEY_STATUS_CACHE_KEY+":"+memberId,JSON.stringify({enabled:!!enabled,checkedAt:Date.now()}))}catch(e){}
+}
+let memberPasskeyStatusRequest=0;
 async function updateMemberFingerprintAvailability(){
  const memberId=$("portalMember")?.value;
  const btn=$("portalPasskeyBtn");
- let activated=false;
- if(memberId){try{const status=await portalCall({action:"passkey_status",member_id:memberId});activated=!!status.enabled}catch(e){activated=false}}
- if(btn){btn.classList.toggle("hidden",!activated);btn.title="Fingerprint/passkey login sa browser o installed app kapag activated na";}
+ if(!btn)return;
+ const requestId=++memberPasskeyStatusRequest;
+ btn.title="Fingerprint/passkey login sa browser o installed app kapag activated na.";
+ if(!memberId){btn.classList.add("hidden");return}
+ // Ipakita agad ang dating verified status habang nagre-refresh sa background.
+ const cached=readMemberPasskeyStatus(memberId);
+ if(cached===true)btn.classList.remove("hidden");
+ else if(cached===false)btn.classList.add("hidden");
+ try{
+  const status=await portalCall({action:"passkey_status",member_id:memberId});
+  saveMemberPasskeyStatus(memberId,!!status.enabled);
+  if(requestId===memberPasskeyStatusRequest&&$("portalMember")?.value===memberId)btn.classList.toggle("hidden",!status.enabled);
+ }catch(e){
+  if(requestId===memberPasskeyStatusRequest&&$("portalMember")?.value===memberId&&cached!==true)btn.classList.add("hidden");
+ }
 }
 async function loginWithPasskey(){
  
