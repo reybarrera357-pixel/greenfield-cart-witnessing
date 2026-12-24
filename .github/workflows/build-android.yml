@@ -15,6 +15,7 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,25 +31,26 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      # Install the Android command-line tools and accept Google's SDK
-      # licenses before Bubblewrap tries to configure the Android project.
       - name: Set up Android SDK and accept licenses
         uses: android-actions/setup-android@v4
         with:
           accept-android-sdk-licenses: true
           log-accepted-android-sdk-licenses: false
-          packages: platform-tools
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Prepare Android signing key
         shell: bash
         run: |
           mkdir -p android
           STORE_PASS="$(openssl rand -hex 16)"
-          echo "APK_KEY_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
+          echo "BUBBLEWRAP_KEYSTORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
+          echo "BUBBLEWRAP_KEY_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
           keytool -genkeypair -v \
             -keystore android/android.keystore \
-            -alias android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias android -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass "$STORE_PASS" -keypass "$STORE_PASS" \
             -dname "CN=Greenfield Cart Witnessing, OU=Greenfield, O=Greenfield, C=PH"
 
@@ -57,21 +59,28 @@ jobs:
         run: |
           mkdir -p android
           cd android
-          npx --yes @bubblewrap/cli@latest init \
+          yes "" | timeout 5m npx --yes @bubblewrap/cli@latest init \
             --manifest=https://reybarrera357-pixel.github.io/greenfield-cart-witnessing/manifest.webmanifest \
-            --directory=. <<'EOF'
-
-
-
-
-EOF
+            --directory=.
 
       - name: Build signed APK
         working-directory: android
-        env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ env.APK_KEY_PASSWORD }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ env.APK_KEY_PASSWORD }}
-        run: npx --yes @bubblewrap/cli@latest build --skipPwaValidation --manifest=. --signingKeyPath=android.keystore --signingKeyAlias=android
+        shell: bash
+        run: |
+          npx --yes @bubblewrap/cli@latest build \
+            --skipPwaValidation \
+            --manifest=. \
+            --signingKeyPath=android.keystore \
+            --signingKeyAlias=android
+          test -s app-release-signed.apk
+
+      - name: Upload APK for direct testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: greenfield-cart-witnessing-apk
+          path: android/app-release-signed.apk
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
