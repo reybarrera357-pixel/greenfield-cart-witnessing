@@ -37,7 +37,7 @@ jobs:
         with:
           accept-android-sdk-licenses: true
           log-accepted-android-sdk-licenses: false
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-35 build-tools;36.1.0'
 
       - name: Accept Android SDK licenses for Bubblewrap
         shell: bash
@@ -46,6 +46,11 @@ jobs:
       - name: Configure Bubblewrap to use installed JDK and Android SDK
         shell: bash
         run: |
+          # Bubblewrap expects sdkmanager at $ANDROID_HOME/bin/sdkmanager.
+          # New Android command-line tools place it under cmdline-tools/latest/bin.
+          if [ ! -e "$ANDROID_HOME/bin" ]; then
+            ln -s "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
+          fi
           mkdir -p "$HOME/.bubblewrap"
           printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "$ANDROID_HOME" > "$HOME/.bubblewrap/config.json"
           npx --yes @bubblewrap/cli@latest doctor
