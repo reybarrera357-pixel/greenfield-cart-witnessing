@@ -61,7 +61,7 @@ jobs:
         run: |
           mkdir -p android
           cd android
-          yes "" | timeout 5m npx --yes @bubblewrap/cli@latest init \
+          yes "" | timeout 15m npx --yes @bubblewrap/cli@latest init \
             --manifest=https://reybarrera357-pixel.github.io/greenfield-cart-witnessing/manifest.webmanifest \
             --directory=.
 
