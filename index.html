@@ -163,7 +163,7 @@ const SUPABASE_URL='https://wgorzpwocgdukcfeyipu.supabase.co';
 const PORTAL_FUNCTION=SUPABASE_URL+'/functions/v1/greenfield-member-portal';
 let memberSessionToken=null;
 const SUPABASE_KEY='sb_publishable_6TlwE-cfmOHasWmPOQSkwA_0XwqGrKI';
-let db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null; function ensureDb(){if(db)return Promise.resolve(db);return new Promise((resolve,reject)=>{const started=Date.now();const check=()=>{if(window.supabase?.createClient){db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);resolve(db)}else if(Date.now()-started>10000)reject(new Error('Hindi ma-load ang admin database library. Subukan muli.'));else setTimeout(check,100)};check()})}
+let db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null; function ensureDb(){if(db&&db.auth)return Promise.resolve(db);db=null;return new Promise((resolve,reject)=>{const started=Date.now();const check=()=>{try{if(window.supabase?.createClient){const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);if(client&&client.auth){db=client;resolve(client);return}}}catch(e){console.warn('Supabase client initialization:',e)}if(Date.now()-started>15000){reject(new Error('Hindi maihanda ang Supabase authentication. Hindi pa available ang database client; tiyaking may internet at i-reload ang app.'))}else setTimeout(check,150)};check()})}
 let currentUser=null,profile=null,editingId=null,members=[],scheduleData=[],viewLocation='CALIWAG',calendarDate=new Date(),selectedCalendarDate=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0');
 
 const $=id=>document.getElementById(id);
@@ -436,13 +436,13 @@ async function enableAdminPasskey(){
 }
 async function loginAdminWithPin(){
  clearMsg('authMsg');
- try{await ensureDb()}catch(e){return msg('authMsg',e.message||'Hindi maihanda ang authentication service.',true)}
+ let client;try{client=await ensureDb()}catch(e){return msg('authMsg',e.message||'Hindi maihanda ang authentication service.',true)}
  const pin=$('adminLoginPin').value.trim();
  if(!/^[0-9]{6,10}$/.test(pin))return msg('authMsg','Ilagay ang Admin PIN na 6 hanggang 10 digit.',true);
  const btn=$('adminPinLoginBtn');btn.disabled=true;btn.textContent='Nagla-login...';
  try{
   const result=await portalCall({action:'admin_pin_login',pin});
-  const {data,error}=await db.auth.verifyOtp({token_hash:result.token_hash,type:'magiclink'});
+  const {data,error}=await client.auth.verifyOtp({token_hash:result.token_hash,type:'magiclink'});
   if(error)throw error;
   $('adminLoginPin').value='';
   await showApp(data.user);
@@ -579,7 +579,7 @@ $('loginBtn').onclick=login;$('adminPasskeyBtn').onclick=loginAdminWithPasskey;$
  window.location.replace(window.location.pathname+'?loggedout='+Date.now());
 };
 $('logoutBtn').onclick=window.gcLogout;$('portalMember').addEventListener('change',()=>{rememberMemberId($('portalMember').value,$('portalMember').selectedOptions?.[0]?.textContent);updateMemberFingerprintAvailability()});$('portalMemberSearch').addEventListener('input',()=>{filterPortalMembers();updateMemberFingerprintAvailability()});// Member login is handled by the early capture listener above.$('enablePasskeyBtn').onclick=enableMemberPasskey;$('generateAllMemberPins').onclick=generateAllMemberPins;$('copyAllMemberPins').onclick=()=>navigator.clipboard.writeText($('allMemberPinsOutput').value).then(()=>msg('pinManagementMsg','Nakopya ang PIN list.'));$('createAdminBtn').onclick=createAdmin;$('saveMemberPin').onclick=saveMemberPin;$('generateMemberPin').onclick=generateMemberPin;$('refreshPinMembers').onclick=loadPinMembers;$('refreshAdminsBtn').onclick=loadAdmins;
-(async()=>{try{loadHourlyTimes();setupCalendarSwipe();await updateMemberFingerprintAvailability();window.matchMedia('(display-mode: standalone)').addEventListener?.('change',updateMemberFingerprintAvailability);await loadMembers();await ensureDb();const {data}=await db.auth.getSession();if(data.session)await showApp(data.session.user)}catch(e){
+(async()=>{try{loadHourlyTimes();setupCalendarSwipe();await updateMemberFingerprintAvailability();window.matchMedia('(display-mode: standalone)').addEventListener?.('change',updateMemberFingerprintAvailability);await loadMembers();const client=await ensureDb();const {data}=await client.auth.getSession();if(data.session)await showApp(data.session.user)}catch(e){
  const detail='Hindi ma-load ang member list: '+(e&&e.message?e.message:String(e));
  msg('authMsg',detail,true);msg('portalMsg',detail,true);
  if($('portalMember'))$('portalMember').innerHTML='<option value="">Hindi ma-load ang member list — subukang muli</option>';
@@ -613,7 +613,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=39',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=40',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script>
