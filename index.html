@@ -341,19 +341,32 @@ async function loginWithPasskey(){
  finally{btn.disabled=false;btn.innerHTML='<span aria-hidden="true">◎</span> Fingerprint Login'}
 }
 async function enableMemberPasskey(){
- 
- if(!memberSessionToken)return;
- const btn=$("enablePasskeyBtn");btn.disabled=true;btn.textContent="Inihahanda...";
+ const btn=$("enablePasskeyBtn");
+ if(!memberSessionToken){
+  alert("Walang active member session. Mag-logout muna, pagkatapos mag-login muli gamit ang Personal PIN bago i-activate ang fingerprint.");
+  return;
+ }
+ btn.disabled=true;btn.textContent="Inihahanda ang fingerprint...";
  try{
-  if(!window.PublicKeyCredential||!navigator.credentials)throw new Error("Hindi suportado ng browser na ito ang fingerprint/passkey. Subukan ang Chrome sa Android.");
+  if(!window.isSecureContext)throw new Error("Hindi secure ang browser connection. Buksan ang official HTTPS link ng Greenfield.");
+  if(!window.PublicKeyCredential||!navigator.credentials)throw new Error("Hindi suportado ng browser ang fingerprint/passkey. Buksan ang link sa Google Chrome at subukan muli.");
   const start=await portalCall({action:"passkey_register_options",session:memberSessionToken});
+  if(!start.options)throw new Error("Hindi nakatanggap ng registration options mula sa server.");
+  btn.textContent="Hintayin ang fingerprint prompt...";
   const credential=await navigator.credentials.create({publicKey:preparePublicKeyOptions(start.options)});
   if(!credential)throw new Error("Kinansela ang fingerprint setup.");
   const result=await portalCall({action:"passkey_register_verify",session:memberSessionToken,credential:serializePasskeyCredential(credential,true)});
-  btn.textContent="Fingerprint Activated";
+  btn.textContent="✓ Fingerprint Activated";
+  btn.disabled=true;
+  $("passkeyStatus")?.classList.remove("hidden");
   alert(result.message+" Sa susunod, piliin ang pangalan mo at pindutin ang Fingerprint Login.");
- }catch(e){alert(e.name==="NotAllowedError"?"Hindi natuloy ang fingerprint setup. Tiyaking may naka-set up na fingerprint o screen lock sa cellphone.":(e.message||"Hindi na-activate ang fingerprint."));btn.textContent="I-activate ang Fingerprint"}
- finally{btn.disabled=false}
+ }catch(e){
+  const detail=e.name==="NotAllowedError"?"Hindi natuloy ang fingerprint prompt. Tiyaking may naka-set up na fingerprint o screen lock at payagan ang Chrome na gamitin ito.":(e.message||"Hindi na-activate ang fingerprint.");
+  alert("Hindi na-activate ang fingerprint.\n\nDetalye: "+detail);
+  btn.textContent="I-activate ang Fingerprint";
+ }finally{
+  if(!btn.disabled)btn.disabled=false;
+ }
 }
 
 async function portalLogin(){clearMsg('portalMsg');const member_id=$('portalMember').value,pin=$('portalPin').value.trim();if(member_id)rememberMemberId(member_id,$('portalMember').selectedOptions?.[0]?.textContent);if(!member_id)return msg('portalMsg','Piliin muna ang iyong pangalan.',true);if(!/^[0-9]{6,10}$/.test(pin))return msg('portalMsg','Ilagay ang personal PIN na 6 hanggang 10 digit.',true);const b=$('portalLoginBtn');b.disabled=true;b.textContent='Nagla-login...';try{const result=await portalCall({action:'login',member_id,pin});await showMemberApp(result,member_id)}catch(e){msg('portalMsg',e.message,true)}finally{b.disabled=false;b.textContent='Login'}}
