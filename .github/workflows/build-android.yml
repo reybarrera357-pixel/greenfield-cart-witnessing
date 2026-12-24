@@ -1,6 +1,6 @@
 name: Build Greenfield Cart Witnessing Android APK
 
-on:
+"on":
   workflow_dispatch:
   push:
     branches: [main]
