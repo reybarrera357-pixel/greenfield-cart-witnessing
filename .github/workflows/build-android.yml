@@ -7,6 +7,7 @@ name: Build Greenfield Cart Witnessing Android APK
     paths:
       - ".github/workflows/build-android.yml"
       - "manifest.webmanifest"
+      - "index.html"
       - "icons/**"
 
 permissions:
@@ -37,6 +38,10 @@ jobs:
           accept-android-sdk-licenses: true
           log-accepted-android-sdk-licenses: false
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Accept Android SDK licenses for Bubblewrap
+        shell: bash
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Prepare Android signing key
         shell: bash
