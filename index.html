@@ -90,7 +90,7 @@ footer.muted:after{bottom:-70px;background:linear-gradient(110deg,#087c39,#004e2
 /* Keep the return control invisible whenever Calendar is the active page. */
 #calendarPage.active ~ #schedulePage .swipe-nav{display:none!important}
 #schedulePage:not(.active) .swipe-nav{display:none!important}
-</style>
+.active-member-link{display:inline-flex;align-items:center;padding:6px 0;border:0;background:transparent;color:#087b4d;text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:700;cursor:pointer;pointer-events:auto;touch-action:manipulation}.active-member-link:focus-visible{outline:3px solid #f0c928;outline-offset:3px;border-radius:4px}</style>
 </head>
 <body><main class="wrap">
 <header class="brand"><svg class="brand-logo" viewBox="0 0 512 512" role="img" aria-label="Greenfield Congregation logo" xmlns="http://www.w3.org/2000/svg">
@@ -536,8 +536,25 @@ function renderActiveMembers(){
  }
  const list=Array.from(active.values()).sort((a,b)=>a.name.localeCompare(b.name));
  $('activeMemberCount').textContent=list.length+' active member'+(list.length===1?'':'s');
- $('activeMemberRows').innerHTML=list.map(m=>'<tr><td><button type="button" class="active-member-link" data-active-member="'+escapeHtml(m.id||m.name)+'" data-member-name="'+escapeHtml(m.name)+'">'+escapeHtml(m.name)+'</button></td><td>'+m.count+'</td><td>'+escapeHtml(m.latest||'—')+'</td></tr>').join('')||'<tr><td colspan="3" class="empty">Wala pang member na nakapag-submit ng schedule.</td></tr>';
+ $('activeMemberRows').innerHTML=list.map(m=>'<tr><td><button type="button" class="active-member-link" data-active-member="'+escapeHtml(m.id||m.name)+'" data-member-name="'+escapeHtml(m.name)+'" onclick="window.gcShowMemberSchedules(this.dataset.activeMember,this.dataset.memberName)">'+escapeHtml(m.name)+'</button></td><td>'+m.count+'</td><td>'+escapeHtml(m.latest||'—')+'</td></tr>').join('')||'<tr><td colspan="3" class="empty">Wala pang member na nakapag-submit ng schedule.</td></tr>';
 }
+window.gcShowMemberSchedules=function(memberKey,memberName){
+ const key=String(memberKey||'').trim(),name=String(memberName||'').trim();
+ const matching=scheduleData.filter(s=>{
+  const id=String(s.congregation_member_id||'').trim(),n=String(s.member_name||'').trim();
+  return (key&&id===key)||(!id&&name&&n.toLowerCase()===name.toLowerCase())||(!id&&key&&n.toLowerCase()===key.toLowerCase());
+ });
+ if(!matching.length){alert('Walang nakitang schedule para kay '+(name||key)+'. I-refresh ang dashboard at subukan muli.');return false}
+ activeMemberFilter=key||name;
+ const latest=matching.slice().sort((a,b)=>String(b.schedule_date||'').localeCompare(String(a.schedule_date||'')))[0];
+ viewLocation=latest.location||CART_LOCATIONS[0];
+ selectedCalendarDate=String(latest.schedule_date||selectedCalendarDate).slice(0,10);
+ calendarDate=new Date(selectedCalendarDate+'T00:00:00');
+ renderCalendar();
+ showCalendarSwipePage('schedule');
+ $('schedulePage').scrollIntoView({behavior:'smooth',block:'start'});
+ return false;
+};
 function renderCalendar(){
  renderActiveMembers();
  const year=calendarDate.getFullYear(),month=calendarDate.getMonth();
@@ -558,7 +575,7 @@ function renderCalendar(){
 }
 function formatScheduleTime(value){const match=String(value||'').match(/^(\d{1,2}):(\d{2})/);if(!match)return String(value||'');const hour=Number(match[1]);if(hour<0||hour>23)return String(value||'');const period=hour>=12?'PM':'AM';const displayHour=hour%12||12;return displayHour+':'+match[2]+' '+period;}
 function renderSelectedSchedules(){
- const allMemberSchedules=activeMemberFilter?scheduleData.filter(s=>String(s.congregation_member_id||s.member_name||'')===activeMemberFilter):null;
+ const allMemberSchedules=activeMemberFilter?scheduleData.filter(s=>String(s.congregation_member_id||'').trim()===activeMemberFilter||(!s.congregation_member_id&&String(s.member_name||'').trim().toLowerCase()===activeMemberFilter.toLowerCase())):null;
  const selected=allMemberSchedules||scheduleData.filter(s=>String(s.schedule_date).slice(0,10)===selectedCalendarDate);
  $('selectedDateLabel').textContent=activeMemberFilter?'Lahat ng schedule ni '+(allMemberSchedules?.[0]?.member_name||'member'):'Mga schedule sa '+new Date(selectedCalendarDate+'T00:00:00').toLocaleDateString('fil-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
  $('viewLocationChoices').innerHTML=CART_LOCATIONS.map(loc=>{const count=selected.filter(s=>String(s.location||'')===loc).length;return '<button type="button" class="location-choice'+(viewLocation===loc?' active':'')+'" data-view-location="'+escapeHtml(loc)+'">'+escapeHtml(loc)+' <span style="opacity:.85">('+count+')</span></button>'}).join('');
@@ -622,7 +639,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=47',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=48',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script>
