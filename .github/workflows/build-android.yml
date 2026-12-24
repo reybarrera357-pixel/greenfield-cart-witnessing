@@ -43,6 +43,13 @@ jobs:
         shell: bash
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
+      - name: Configure Bubblewrap to use installed JDK and Android SDK
+        shell: bash
+        run: |
+          npx --yes @bubblewrap/cli@latest updateConfig \
+            --jdkPath="$JAVA_HOME" \
+            --androidSdkPath="$ANDROID_HOME"
+
       - name: Prepare Android signing key
         shell: bash
         run: |
