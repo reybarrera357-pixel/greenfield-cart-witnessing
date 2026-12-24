@@ -536,7 +536,7 @@ function renderActiveMembers(){
  }
  const list=Array.from(active.values()).sort((a,b)=>a.name.localeCompare(b.name));
  $('activeMemberCount').textContent=list.length+' active member'+(list.length===1?'':'s');
- $('activeMemberRows').innerHTML=list.map(m=>'<tr><td><button type="button" class="active-member-link" data-active-member="'+escapeHtml(m.id||m.name)+'" data-member-name="'+escapeHtml(m.name)+'" onclick="window.gcShowMemberSchedules(this.dataset.activeMember,this.dataset.memberName)">'+escapeHtml(m.name)+'</button></td><td>'+m.count+'</td><td>'+escapeHtml(m.latest||'—')+'</td></tr>').join('')||'<tr><td colspan="3" class="empty">Wala pang member na nakapag-submit ng schedule.</td></tr>';
+ $('activeMemberRows').innerHTML=list.map(m=>'<tr class="active-member-row" data-active-member="'+escapeHtml(m.id||m.name)+'" data-member-name="'+escapeHtml(m.name)+'" onclick="return window.gcShowMemberSchedules(this.dataset.activeMember,this.dataset.memberName)" style="cursor:pointer"><td><a href="#schedulePage" class="active-member-link" onclick="event.stopPropagation();return window.gcShowMemberSchedules(this.dataset.activeMember,this.dataset.memberName)" data-active-member="'+escapeHtml(m.id||m.name)+'" data-member-name="'+escapeHtml(m.name)+'" style="display:inline-block!important;color:#087b4d!important;text-decoration:underline!important;font-weight:700!important;padding:8px 4px;cursor:pointer">'+escapeHtml(m.name)+'</a></td><td>'+m.count+'</td><td>'+escapeHtml(m.latest||'—')+'</td></tr>').join('')||'<tr><td colspan="3" class="empty">Wala pang member na nakapag-submit ng schedule.</td></tr>';
 }
 window.gcShowMemberSchedules=function(memberKey,memberName){
  const key=String(memberKey||'').trim(),name=String(memberName||'').trim();
@@ -639,7 +639,7 @@ window.addEventListener('appinstalled',()=>{
  if(installAppButton)installAppButton.hidden=true;
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=48',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=49',{updateViaCache:'none'}).catch(error=>console.warn('App install support unavailable:',error)));
 }
 
 </script>
