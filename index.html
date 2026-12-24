@@ -365,7 +365,7 @@ function isInstalledApp(){return window.matchMedia('(display-mode: standalone)')
 const MEMBER_PASSKEY_STATUS_CACHE_KEY="gc_member_passkey_status_v1";
 function readMemberPasskeyStatus(memberId){
  try{
-  const raw=sessionStorage.getItem(MEMBER_PASSKEY_STATUS_CACHE_KEY+":"+memberId);
+  const raw=localStorage.getItem(MEMBER_PASSKEY_STATUS_CACHE_KEY+":"+memberId);
   if(!raw)return null;
   const item=JSON.parse(raw);
   if(!item||typeof item.enabled!=="boolean"||Date.now()-Number(item.checkedAt)>10*60*1000)return null;
@@ -373,7 +373,7 @@ function readMemberPasskeyStatus(memberId){
  }catch(e){return null}
 }
 function saveMemberPasskeyStatus(memberId,enabled){
- try{sessionStorage.setItem(MEMBER_PASSKEY_STATUS_CACHE_KEY+":"+memberId,JSON.stringify({enabled:!!enabled,checkedAt:Date.now()}))}catch(e){}
+ try{localStorage.setItem(MEMBER_PASSKEY_STATUS_CACHE_KEY+":"+memberId,JSON.stringify({enabled:!!enabled,checkedAt:Date.now()}))}catch(e){}
 }
 let memberPasskeyStatusRequest=0;
 async function updateMemberFingerprintAvailability(){
