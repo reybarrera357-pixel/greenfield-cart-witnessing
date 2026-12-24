@@ -222,20 +222,25 @@ document.addEventListener('keydown',function(event){
 },true);
 
 document.addEventListener('click',function(event){
- const id=event.target&&event.target.id;
+ const target=event.target instanceof Element?event.target:null;
+ const control=target?.closest('#chooseAdminBtn,#chooseMemberBtn,#backFromAdmin,#backFromMember,#adminPasskeyBtn,#adminPinLoginBtn');
+ if(!control)return;
+ const id=control.id;
  if(id==='chooseAdminBtn'){
-  $('accessChoice').classList.add('hidden');$('memberAccessBox').classList.add('hidden');$('adminLoginBox').classList.remove('hidden');
+  event.preventDefault();$('accessChoice').classList.add('hidden');$('memberAccessBox').classList.add('hidden');$('adminLoginBox').classList.remove('hidden');return;
  }
  if(id==='chooseMemberBtn'){
-  $('accessChoice').classList.add('hidden');$('adminLoginBox').classList.add('hidden');$('memberAccessBox').classList.remove('hidden');
+  event.preventDefault();$('accessChoice').classList.add('hidden');$('adminLoginBox').classList.add('hidden');$('memberAccessBox').classList.remove('hidden');return;
  }
  if(id==='backFromAdmin'){
-  $('adminLoginBox').classList.add('hidden');$('accessChoice').classList.remove('hidden');clearMsg('authMsg');
+  event.preventDefault();$('adminLoginBox').classList.add('hidden');$('accessChoice').classList.remove('hidden');clearMsg('authMsg');return;
  }
  if(id==='backFromMember'){
-  $('memberAccessBox').classList.add('hidden');$('accessChoice').classList.remove('hidden');clearMsg('portalMsg');
+  event.preventDefault();$('memberAccessBox').classList.add('hidden');$('accessChoice').classList.remove('hidden');clearMsg('portalMsg');return;
  }
-});
+ if(id==='adminPasskeyBtn'){event.preventDefault();loginAdminWithPasskey();return;}
+ if(id==='adminPinLoginBtn'){event.preventDefault();loginAdminWithPin();return;}
+},true);
 
 function msg(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error')}
 function clearMsg(id){$(id).classList.add('hidden')}
